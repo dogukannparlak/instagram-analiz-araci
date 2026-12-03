@@ -437,6 +437,11 @@ class InstagramAnalyzer {
         const statsViewport = document.querySelector('#statsTrack')?.parentElement;
         const tabsViewport = document.querySelector('.tabs-viewport');
         const tabsTrack = document.getElementById('tabsTrack');
+        // Kaydırma yalnız kartların değil, tüm kutunun (oklar, noktalar, boşluklar) üstünde çalışır
+        const statsArea = document.querySelector('.stats-carousel');
+        const statsDots = document.getElementById('statsDots');
+        const tabsArea = document.querySelector('.tabs-carousel');
+        const tabsDots = document.getElementById('tabsDots');
 
         const pageStats = (direction) => {
             const before = this.statsPage;
@@ -444,50 +449,112 @@ class InstagramAnalyzer {
             this.refreshStatsCarousel();
             return this.statsPage !== before;
         };
+        const scrollTabs = (delta) => {
+            const maxOffset = Math.max(0, tabsTrack.scrollWidth - tabsViewport.clientWidth);
+            this.tabsScrollOffset = Math.min(maxOffset, Math.max(0, (this.tabsScrollOffset || 0) + delta));
+            tabsTrack.style.transform = `translateX(-${this.tabsScrollOffset}px)`;
+        };
+
+        // Yatay tekerlek değeri: trackpad'in çapraz hareketleri ve Shift + fare tekerleği de sayılır
+        const horizontalDelta = (event) => {
+            const unit = event.deltaMode === 1 ? 16 : 1;
+            if (event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+                return event.deltaY * unit;
+            }
+            if (Math.abs(event.deltaX) > 0 && Math.abs(event.deltaX) >= Math.abs(event.deltaY) * 0.6) {
+                return event.deltaX * unit;
+            }
+            return 0;
+        };
+        const listenWheel = (elements, handler) => {
+            elements.filter(Boolean).forEach((element) => {
+                element.addEventListener('wheel', (event) => {
+                    const delta = horizontalDelta(event);
+                    if (delta === 0) {
+                        return;
+                    }
+                    event.preventDefault();
+                    handler(delta);
+                }, { passive: false });
+            });
+        };
 
         if (statsViewport) {
             // Bir trackpad hareketi = bir sayfa: momentum olayları sürdükçe kilit açılmaz
             let accumulated = 0;
             let locked = false;
             let quietTimer = null;
-            statsViewport.addEventListener('wheel', (event) => {
-                if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
-                    return;
-                }
-                event.preventDefault();
+            listenWheel([statsArea, statsViewport, statsDots], (delta) => {
                 clearTimeout(quietTimer);
                 quietTimer = setTimeout(() => { locked = false; accumulated = 0; }, 180);
                 if (locked) {
                     return;
                 }
-                accumulated += event.deltaX;
+                accumulated += delta;
                 if (Math.abs(accumulated) > 40) {
                     pageStats(accumulated > 0 ? 1 : -1);
                     accumulated = 0;
                     locked = true;
                 }
-            }, { passive: false });
+            });
             this.addSwipe(statsViewport, (dx) => pageStats(dx < 0 ? 1 : -1));
+            this.addMouseDrag(statsViewport, (dx) => pageStats(dx < 0 ? 1 : -1));
         }
 
         if (tabsViewport && tabsTrack) {
-            const scrollTabs = (delta) => {
-                const maxOffset = Math.max(0, tabsTrack.scrollWidth - tabsViewport.clientWidth);
-                this.tabsScrollOffset = Math.min(maxOffset, Math.max(0, (this.tabsScrollOffset || 0) + delta));
-                tabsTrack.style.transform = `translateX(-${this.tabsScrollOffset}px)`;
-            };
-            tabsViewport.addEventListener('wheel', (event) => {
-                if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
-                    return;
-                }
-                event.preventDefault();
-                scrollTabs(event.deltaX);
-            }, { passive: false });
+            listenWheel([tabsArea, tabsViewport, tabsDots], scrollTabs);
             this.addSwipe(tabsViewport, null, (dx) => scrollTabs(-dx));
+            this.addMouseDrag(tabsViewport, null, (dx) => scrollTabs(-dx));
         }
     }
 
-    // Dokunmatik kaydırma: onSwipe bitişte (eşik 40 px), onDrag her harekette
+    // Fare ile tıklayıp sürükleme (masaüstü): sürüklemeden sonraki tık yutulur
+    addMouseDrag(element, onSwipe, onDrag) {
+        let startX = null;
+        let lastX = null;
+        let dragging = false;
+        element.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0) {
+                return;
+            }
+            startX = lastX = event.clientX;
+            dragging = false;
+        });
+        window.addEventListener('pointermove', (event) => {
+            if (startX === null) {
+                return;
+            }
+            if (!dragging && Math.abs(event.clientX - startX) > 6) {
+                dragging = true;
+                element.classList.add('is-dragging');
+            }
+            if (dragging) {
+                if (onDrag) {
+                    onDrag(event.clientX - lastX);
+                }
+                lastX = event.clientX;
+            }
+        });
+        const finish = () => {
+            if (startX === null) {
+                return;
+            }
+            if (dragging && onSwipe && Math.abs(lastX - startX) > 40) {
+                onSwipe(lastX - startX);
+            }
+            if (dragging) {
+                const swallow = (event) => event.stopPropagation();
+                element.addEventListener('click', swallow, true);
+                setTimeout(() => element.removeEventListener('click', swallow, true), 60);
+            }
+            element.classList.remove('is-dragging');
+            startX = null;
+            dragging = false;
+        };
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+    }
+
     addSwipe(element, onSwipe, onDrag) {
         let startX = null;
         let startY = null;

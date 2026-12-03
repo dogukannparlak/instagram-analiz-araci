@@ -2683,3 +2683,8 @@ body[data-theme="light"] .file-status.error { color: #b91c1c; }
   .wizard-step,
   .wizard-steps { min-width: 0; }
 }
+
+/* Fareyle sürükleyerek kaydırma */
+.stats-carousel-viewport, .tabs-viewport { cursor: grab; }
+.stats-carousel-viewport.is-dragging, .tabs-viewport.is-dragging { cursor: grabbing; user-select: none; }
+.stats-carousel-viewport.is-dragging *, .tabs-viewport.is-dragging * { pointer-events: none; }
