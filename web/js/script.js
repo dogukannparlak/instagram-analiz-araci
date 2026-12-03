@@ -45,6 +45,8 @@ class InstagramAnalyzer {
             closeFriendsNotFollowing: 'closeFriendsNotFollowingList',
             stillFollowingAfterUnfollow: 'stillFollowingAfterUnfollowList',
             removed_suggestions: 'removedSuggestionsList',
+            lostFollowers: 'lostFollowersList',
+            newFollowers: 'newFollowersList',
         };
         this.featureLabels = {
             followers: t('feature.followers'),
@@ -59,7 +61,16 @@ class InstagramAnalyzer {
             blockedInFollowing: t('feature.blockedInFollowing'),
             closeFriendsNotFollowing: t('feature.closeFriendsNotFollowing'),
             stillFollowingAfterUnfollow: t('feature.stillFollowingAfterUnfollow'),
+            lostFollowers: t('feature.lostFollowers'),
+            newFollowers: t('feature.newFollowers'),
         };
+        // Takip tarihleri (kullanıcı adı küçük harf → zaman damgası ms) ve dışa aktarım tarihi
+        this.dates = { followers: new Map(), following: new Map() };
+        this.exportDate = null;
+        this.history = { lostFollowers: [], newFollowers: [], previous: null };
+        this.listRender = {};
+        this.sortMode = 'recent';
+        this.dateFormatter = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
         this.hiddenFeatures = this.loadHiddenFeatures();
         this.statsPage = 0;
         this.tabsScrollOffset = 0;
@@ -505,9 +516,9 @@ class InstagramAnalyzer {
                     this.closeFeaturesPanel();
                     return;
                 }
-                const modal = document.getElementById('infoModal');
-                if (modal && modal.style.display === 'flex') {
-                    this.closeModal();
+                const howto = document.getElementById('howto');
+                if (howto && !howto.hidden) {
+                    this.toggleHowTo(false);
                     return;
                 }
                 const searchInput = document.getElementById('searchInput');
@@ -643,26 +654,40 @@ class InstagramAnalyzer {
             });
         }
 
-        // Info modal listeners
+        // "Nasıl başlarım" paneli: navbar bilgi düğmeleri ve yükleme alanındaki bağlantı aynı paneli açar
         document.getElementById('infoBtn').addEventListener('click', () => {
-            this.openModal();
+            this.toggleHowTo(true);
         });
 
-        // Mobile info button listener
         document.getElementById('mobileInfoBtn').addEventListener('click', () => {
-            this.openModal();
-            // Close mobile menu when info is opened
+            this.toggleHowTo(true);
             this.closeMobileMenu();
         });
 
-        document.getElementById('closeModal').addEventListener('click', () => {
-            this.closeModal();
+        document.querySelectorAll('[data-howto-toggle]').forEach((button) => {
+            button.addEventListener('click', () => this.toggleHowTo());
+        });
+        document.querySelectorAll('[data-howto-close]').forEach((button) => {
+            button.addEventListener('click', () => this.toggleHowTo(false));
         });
 
-        document.getElementById('infoModal').addEventListener('click', (e) => {
-            if (e.target.id === 'infoModal') {
-                this.closeModal();
-            }
+        // Tek alan: ZIP, HTML dosyaları
+        document.getElementById('anyFile').addEventListener('change', (e) => {
+            this.processAnyFiles(Array.from(e.target.files || []));
+            e.target.value = '';
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            this.sortMode = e.target.value;
+            this.rerenderLists();
+        });
+
+        document.querySelectorAll('[data-export]').forEach((button) => {
+            button.addEventListener('click', () => this.exportActiveList(button.dataset.export));
+        });
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            this.clearHistory();
         });
 
         // File input listeners
@@ -791,8 +816,8 @@ class InstagramAnalyzer {
                     return;
                 }
 
-                if (type === 'folder') {
-                    this.processUploadedFiles(Array.from(files));
+                if (type === 'any' || type === 'folder') {
+                    this.processAnyFiles(Array.from(files));
                     return;
                 }
 
@@ -801,6 +826,56 @@ class InstagramAnalyzer {
                 this.handleFileUpload({ target: fileInput }, type);
             });
         });
+    }
+
+    isZipFile(file) {
+        const name = file.name.toLowerCase();
+        return name.endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed';
+    }
+
+    // ZIP içinden yalnız bağlantı (takipçi/takip) HTML dosyalarını al
+    isConnectionEntry(path) {
+        const lower = path.toLowerCase();
+        const base = lower.split('/').pop();
+        return base.endsWith('.html') && (lower.includes('followers_and_following/') || /^followers(_\d+)?\.html$/.test(base) || base === 'following.html');
+    }
+
+    async processAnyFiles(files) {
+        if (files.length === 0) {
+            return;
+        }
+        const sources = [];
+        let sawJson = false;
+
+        this.updateFileStatus('folderStatus', t('drop.reading'), '');
+        for (const file of files) {
+            try {
+                if (this.isZipFile(file)) {
+                    const names = await instagramZip.listNames(file);
+                    sawJson = sawJson || names.some((name) => /followers_and_following\/.*\.json$/i.test(name));
+                    const entries = await instagramZip.extract(file, (name) => this.isConnectionEntry(name));
+                    entries.forEach((entry) => sources.push({ name: entry.name.split('/').pop(), text: entry.text }));
+                } else if (this.isHtmlFile(file)) {
+                    sources.push({ name: file.name, text: await this.readFileAsText(file) });
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                this.updateFileStatus('folderStatus', t('drop.zipError'), 'error');
+                this.checkAnalyzeButton();
+                return;
+            }
+        }
+
+        if (sources.length === 0) {
+            this.updateFileStatus('folderStatus', sawJson ? t('drop.jsonFormat') : t('drop.noConnections'), 'error');
+            this.checkAnalyzeButton();
+            return;
+        }
+
+        await this.processSources(sources, true);
+        if (this.followers.length > 0 && this.following.length > 0) {
+            this.analyzeData();
+        }
     }
 
     isHtmlFile(file) {
@@ -868,6 +943,8 @@ class InstagramAnalyzer {
     resetConnectionData() {
         this.followers = [];
         this.following = [];
+        this.dates = { followers: new Map(), following: new Map() };
+        this.exportDate = null;
         this.connections = {
             blocked: [],
             close_friends: [],
@@ -1019,17 +1096,73 @@ class InstagramAnalyzer {
             ...this.extractFromTables(doc),
         ];
 
+        const exportTime = doc.querySelector('header time[datetime], time[datetime]')?.getAttribute('datetime');
+        const exportDate = exportTime && !Number.isNaN(Date.parse(exportTime)) ? Date.parse(exportTime) : null;
+
         return {
             usernames: this.dedupeUsernames(collected),
             connectionType: this.detectConnectionType(filename, doc),
+            dates: this.extractDates(doc),
+            exportDate,
         };
+    }
+
+    // Instagram dışa aktarımı her kaydın altına tarih yazar: "Kas 11, 2026 2:46 pm" (ay adı hesap dilinde).
+    parseExportDate(text) {
+        const match = text.trim().match(/^(\S+)\s+(\d{1,2}),\s+(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*([ap]\.?m\.?|öö|ös)?)?$/i);
+        if (!match) {
+            return null;
+        }
+        const months = {
+            jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+            oca: 0, şub: 1, nis: 3, haz: 5, tem: 6, ağu: 7, eyl: 8, eki: 9, kas: 10, ara: 11,
+        };
+        const month = months[match[1].slice(0, 3).toLocaleLowerCase('tr')];
+        if (month === undefined) {
+            return null;
+        }
+        let hour = Number(match[4] || 0);
+        const meridiem = (match[6] || '').toLowerCase().replaceAll('.', '');
+        if ((meridiem === 'pm' || meridiem === 'ös') && hour < 12) hour += 12;
+        if ((meridiem === 'am' || meridiem === 'öö') && hour === 12) hour = 0;
+        const value = new Date(Number(match[3]), month, Number(match[2]), hour, Number(match[5] || 0)).getTime();
+        return Number.isNaN(value) ? null : value;
+    }
+
+    extractDates(doc) {
+        const dates = new Map();
+        doc.querySelectorAll('.uiBoxWhite, ._a6-g').forEach((box) => {
+            const link = box.querySelector('a[href*="instagram.com"]');
+            const heading = box.querySelector('h2');
+            const username = (link && this.usernameFromHref(link.href)) || (heading && this.normalizeUsername(heading.textContent.trim()));
+            if (!username || dates.has(username.toLowerCase())) {
+                return;
+            }
+            for (const div of box.querySelectorAll('div')) {
+                if (div.children.length === 0) {
+                    const value = this.parseExportDate(div.textContent);
+                    if (value) {
+                        dates.set(username.toLowerCase(), value);
+                        break;
+                    }
+                }
+            }
+        });
+        return dates;
     }
 
     mergeUsernames(existing, incoming) {
         return this.dedupeUsernames([...existing, ...incoming]);
     }
 
-    assignConnectionData(connectionType, usernames, mode = 'replace') {
+    assignConnectionData(connectionType, usernames, mode = 'replace', dates = null) {
+        if (dates && this.dates[connectionType]) {
+            if (mode !== 'merge') {
+                this.dates[connectionType] = new Map();
+            }
+            dates.forEach((value, key) => this.dates[connectionType].set(key, value));
+        }
+
         if (connectionType === 'followers') {
             this.followers = mode === 'merge'
                 ? this.mergeUsernames(this.followers, usernames)
@@ -1082,7 +1215,10 @@ class InstagramAnalyzer {
 
         try {
             const content = await this.readFileAsText(file);
-            const { usernames, connectionType } = this.parseHTMLContent(content, file.name);
+            const { usernames, connectionType, dates, exportDate } = this.parseHTMLContent(content, file.name);
+            if (exportDate) {
+                this.exportDate = exportDate;
+            }
 
             if (usernames.length === 0) {
                 this.updateFileStatus(`${type}Status`, t('upload.noUsernames'), 'error');
@@ -1090,7 +1226,7 @@ class InstagramAnalyzer {
                 const resolvedType = connectionType === 'followers' || connectionType === 'following'
                     ? connectionType
                     : type;
-                this.assignConnectionData(resolvedType, usernames);
+                this.assignConnectionData(resolvedType, usernames, 'replace', dates);
                 this.updateFileStatus(
                     `${type}Status`,
                     formatCount('upload.usersFound', usernames.length),
@@ -1119,6 +1255,21 @@ class InstagramAnalyzer {
             return;
         }
 
+        const sources = [];
+        for (const file of htmlFiles) {
+            try {
+                sources.push({ name: file.name, text: await this.readFileAsText(file) });
+            } catch (error) {
+                console.error('Folder file reading error:', error);
+            }
+        }
+        await this.processSources(sources, resetExisting);
+        if (this.followers.length > 0 && this.following.length > 0) {
+            this.analyzeData();
+        }
+    }
+
+    async processSources(sources, resetExisting = true) {
         if (resetExisting) {
             this.resetConnectionData();
         }
@@ -1127,22 +1278,20 @@ class InstagramAnalyzer {
         let processedCount = 0;
         const mergeTypes = new Set(['followers', 'following']);
 
-        for (const file of htmlFiles) {
-            try {
-                const content = await this.readFileAsText(file);
-                const { usernames, connectionType } = this.parseHTMLContent(content, file.name);
+        for (const source of sources) {
+            const { usernames, connectionType, dates, exportDate } = this.parseHTMLContent(source.text, source.name);
 
-                if (usernames.length === 0 || connectionType === 'unknown') {
-                    continue;
-                }
-
-                const mergeMode = mergeTypes.has(connectionType) ? 'merge' : 'replace';
-                this.assignConnectionData(connectionType, usernames, mergeMode);
-                summary[connectionType] = (summary[connectionType] || 0) + usernames.length;
-                processedCount += 1;
-            } catch (error) {
-                console.error('Folder file reading error:', error);
+            if (usernames.length === 0 || connectionType === 'unknown') {
+                continue;
             }
+
+            const mergeMode = mergeTypes.has(connectionType) ? 'merge' : 'replace';
+            this.assignConnectionData(connectionType, usernames, mergeMode, dates);
+            if (exportDate) {
+                this.exportDate = exportDate;
+            }
+            summary[connectionType] = (summary[connectionType] || 0) + usernames.length;
+            processedCount += 1;
         }
 
         if (processedCount === 0) {
@@ -1247,6 +1396,68 @@ class InstagramAnalyzer {
             this.connections.recently_unfollowed,
             this.following
         );
+        this.compareWithHistory();
+    }
+
+    // Geçmiş: yalnız bu tarayıcıda (localStorage) tutulur; sunucuya gitmez.
+    loadSnapshots() {
+        try {
+            const list = JSON.parse(localStorage.getItem('instagramSnapshots') || '[]');
+            return Array.isArray(list) ? list : [];
+        } catch {
+            return [];
+        }
+    }
+
+    compareWithHistory() {
+        const key = this.exportDate ? `export:${this.exportDate}` : `analysis:${Date.now()}`;
+        const snapshots = this.loadSnapshots();
+        const previous = [...snapshots].reverse().find((snap) => snap.key !== key) || null;
+
+        if (previous) {
+            const before = new Map(previous.followers.map((name) => [name.toLowerCase(), name]));
+            this.history.lostFollowers = [...before.entries()]
+                .filter(([lower]) => !this.followerSet.has(lower))
+                .map(([, name]) => name);
+            this.history.newFollowers = this.followers.filter((name) => !before.has(name.toLowerCase()));
+        } else {
+            this.history.lostFollowers = [];
+            this.history.newFollowers = [];
+        }
+        this.history.previous = previous;
+
+        const current = { key, date: this.exportDate || Date.now(), followers: this.followers };
+        const next = snapshots.filter((snap) => snap.key !== key).concat(current).slice(-5);
+        try {
+            localStorage.setItem('instagramSnapshots', JSON.stringify(next));
+        } catch (error) {
+            console.warn('History could not be saved:', error);
+        }
+    }
+
+    clearHistory() {
+        localStorage.removeItem('instagramSnapshots');
+        this.history = { lostFollowers: [], newFollowers: [], previous: null };
+        this.updateStatistics();
+        this.displayResults();
+        this.refreshCarousels();
+    }
+
+    updateHistoryNotice() {
+        const notice = document.getElementById('historyNotice');
+        const text = document.getElementById('historyText');
+        if (!notice || !text) {
+            return;
+        }
+        const previous = this.history.previous;
+        notice.hidden = !previous;
+        if (previous) {
+            text.textContent = t('history.compared', {
+                date: this.dateFormatter.format(previous.date),
+                lost: formatNumber(this.history.lostFollowers.length),
+                gained: formatNumber(this.history.newFollowers.length),
+            });
+        }
     }
 
     intersection(listA, listB) {
@@ -1317,6 +1528,9 @@ class InstagramAnalyzer {
         this.setStatValue('notFollowingCount', this.notFollowingBack.length, this.followers.length > 0 && this.following.length > 0);
         this.setStatValue('mutualCount', this.mutualFollowers.length, this.followers.length > 0 && this.following.length > 0);
 
+        const hasHistory = Boolean(this.history.previous);
+        this.setStatValue('lostFollowersCount', this.history.lostFollowers.length, hasHistory);
+        this.setStatValue('newFollowersCount', this.history.newFollowers.length, hasHistory);
         this.setStatValue('blockedCount', this.connections.blocked.length, this.connections.blocked.length > 0);
         this.setStatValue('closeFriendsCount', this.connections.close_friends.length, this.connections.close_friends.length > 0);
         this.setStatValue('pendingRequestsCount', this.connections.pending_requests.length, this.connections.pending_requests.length > 0);
@@ -1337,6 +1551,8 @@ class InstagramAnalyzer {
         this.displayUserList('followingList', this.following, 'following');
         this.displayUserList('notFollowingList', this.notFollowingBack, 'notFollowing');
         this.displayUserList('mutualList', this.mutualFollowers, 'mutual');
+        this.displayUserList('lostFollowersList', this.history.lostFollowers, 'lostFollowers');
+        this.displayUserList('newFollowersList', this.history.newFollowers, 'newFollowers');
         this.displayUserList('blockedList', this.connections.blocked, 'blocked');
         this.displayUserList('closeFriendsList', this.connections.close_friends, 'close_friends');
         this.displayUserList('pendingRequestsList', this.connections.pending_requests, 'pending_requests');
@@ -1366,6 +1582,9 @@ class InstagramAnalyzer {
         this.setTabVisibility('following', this.following.length > 0);
         this.setTabVisibility('notFollowing', this.notFollowingBack.length > 0);
         this.setTabVisibility('mutual', this.mutualFollowers.length > 0);
+        this.setTabVisibility('lostFollowers', Boolean(this.history.previous));
+        this.setTabVisibility('newFollowers', Boolean(this.history.previous));
+        this.updateHistoryNotice();
         this.setTabVisibility('blocked', this.connections.blocked.length > 0);
         this.setTabVisibility('close_friends', this.connections.close_friends.length > 0);
         this.setTabVisibility('pending_requests', this.connections.pending_requests.length > 0);
@@ -1390,8 +1609,109 @@ class InstagramAnalyzer {
         this.updateDataAccuracyNotice(activeTab?.dataset.tab);
     }
 
+    dateSourceFor(listType) {
+        if (listType === 'followers' || listType === 'mutual' || listType === 'newFollowers') {
+            return 'followers';
+        }
+        if (listType === 'following' || listType === 'notFollowing' || listType === 'closeFriendsNotFollowing' || listType === 'stillFollowingAfterUnfollow') {
+            return 'following';
+        }
+        return null;
+    }
+
+    getUserDate(username, listType) {
+        const source = this.dateSourceFor(listType);
+        return source ? this.dates[source].get(username.toLowerCase()) || null : null;
+    }
+
+    sortUsers(users, listType) {
+        if (this.sortMode === 'az') {
+            return [...users].sort((a, b) => a.localeCompare(b, lang === 'en' ? 'en' : 'tr', { sensitivity: 'base' }));
+        }
+        if (!this.dateSourceFor(listType)) {
+            return users;
+        }
+        const withDate = users.map((name, index) => ({ name, index, date: this.getUserDate(name, listType) }));
+        const direction = this.sortMode === 'oldest' ? 1 : -1;
+        withDate.sort((a, b) => {
+            if (a.date === null && b.date === null) return a.index - b.index;
+            if (a.date === null) return 1;
+            if (b.date === null) return -1;
+            return (a.date - b.date) * direction || a.index - b.index;
+        });
+        return withDate.map((item) => item.name);
+    }
+
+    rerenderLists() {
+        Object.entries(this.listRender).forEach(([listType, { containerId, users }]) => {
+            this.displayUserList(containerId, users, listType);
+        });
+        const search = document.getElementById('searchInput');
+        this.filterUsers(search ? search.value : '');
+    }
+
+    getActiveListUsers() {
+        const tab = document.querySelector('.tab-btn.active')?.dataset.tab;
+        const entry = tab && this.listRender[tab];
+        return entry ? { tab, users: this.sortUsers(entry.users, tab) } : { tab, users: [] };
+    }
+
+    setToolStatus(message) {
+        const status = document.getElementById('toolStatus');
+        if (!status) {
+            return;
+        }
+        status.textContent = message;
+        clearTimeout(this.toolStatusTimer);
+        this.toolStatusTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+    }
+
+    async exportActiveList(format) {
+        const { tab, users } = this.getActiveListUsers();
+        if (users.length === 0) {
+            this.setToolStatus(t('export.empty'));
+            return;
+        }
+
+        if (format === 'copy') {
+            try {
+                await navigator.clipboard.writeText(users.join('\n'));
+                this.setToolStatus(formatCount('export.copied', users.length));
+            } catch {
+                this.setToolStatus(t('export.copyFailed'));
+            }
+            return;
+        }
+
+        let content;
+        let type;
+        if (format === 'csv') {
+            const rows = users.map((name) => {
+                const date = this.getUserDate(name, tab);
+                return [name, `https://www.instagram.com/${name}`, date ? new Date(date).toISOString().slice(0, 10) : ''].join(',');
+            });
+            content = '\ufeff' + ['username,profile_url,date', ...rows].join('\r\n');
+            type = 'text/csv;charset=utf-8';
+        } else {
+            content = users.join('\n') + '\n';
+            type = 'text/plain;charset=utf-8';
+        }
+
+        const url = URL.createObjectURL(new Blob([content], { type }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `instagram-${tab}.${format}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.setToolStatus(formatCount('export.saved', users.length));
+    }
+
     displayUserList(containerId, users, listType) {
         const container = document.getElementById(containerId);
+        this.listRender[listType] = { containerId, users };
+        users = this.sortUsers(users, listType);
         
         if (users.length === 0) {
             container.innerHTML = `
@@ -1412,13 +1732,18 @@ class InstagramAnalyzer {
         
         // Determine user status
         const status = this.getUserStatus(username, listType);
+        const date = this.getUserDate(username, listType);
+        const dateKey = this.dateSourceFor(listType) === 'followers' ? 'results.followedYouOn' : 'results.youFollowedOn';
+        const dateLine = date
+            ? `<span class="user-date">${t(dateKey, { date: this.dateFormatter.format(date) })}</span>`
+            : '';
         
         return `
             <div class="user-item" data-username="${username.toLowerCase()}">
                 <div class="user-avatar">${firstLetter}</div>
                 <div class="user-info">
                     <div class="user-name">${username}</div>
-                    <div class="user-handle">@${username}</div>
+                    <div class="user-handle">@${username}${dateLine ? ' · ' + dateLine : ''}</div>
                 </div>
                 <div class="user-status">
                     ${status.badge}
@@ -1434,6 +1759,18 @@ class InstagramAnalyzer {
         const isFollower = this.isUsernameInList(username, this.followers);
         const isFollowing = this.isUsernameInList(username, this.following);
         
+        if (listType === 'lostFollowers') {
+            return {
+                badge: `<span class="status-badge status-not-following"><i class="fas fa-user-times"></i> ${t('history.lostBadge')}</span>`
+            };
+        }
+
+        if (listType === 'newFollowers') {
+            return isFollowing
+                ? { badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>` }
+                : { badge: `<span class="status-badge status-not-follower"><i class="fas fa-user-plus"></i> ${t('results.notFollowing')}</span>` };
+        }
+
         if (listType === 'mutual') {
             return {
                 badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>`
@@ -1548,6 +1885,8 @@ class InstagramAnalyzer {
         this.following = [];
         this.notFollowingBack = [];
         this.mutualFollowers = [];
+        this.history = { lostFollowers: [], newFollowers: [], previous: null };
+        this.listRender = {};
         this.followerSet = new Set();
         this.followingSet = new Set();
         this.resetConnectionData();
@@ -1604,20 +1943,26 @@ class InstagramAnalyzer {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    openModal() {
-        const modal = document.getElementById('infoModal');
-        modal.style.display = 'flex';
-        
-        // Modal'a mevcut tema attribute'unu ekle
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        modal.setAttribute('data-theme', currentTheme);
-        
-        document.body.style.overflow = 'hidden';
+    toggleHowTo(force) {
+        const panel = document.getElementById('howto');
+        if (!panel) {
+            return;
+        }
+        const open = typeof force === 'boolean' ? force : panel.hidden;
+        panel.hidden = !open;
+        document.querySelectorAll('[data-howto-toggle]').forEach((button) => {
+            button.setAttribute('aria-expanded', String(open));
+        });
+        if (open) {
+            this.refreshCarousels?.();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            document.getElementById('upload')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
 
     closeModal() {
-        document.getElementById('infoModal').style.display = 'none';
-        document.body.style.overflow = 'auto';
+        this.toggleHowTo(false);
     }
 
     closeMobileMenu() {

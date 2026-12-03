@@ -215,11 +215,76 @@
         </div>
     </section>
 
-    <!-- Instructions Section -->
-    <section class="instructions-section">
+    <!-- Upload Section -->
+    <section class="upload-section" id="upload">
         <div class="container">
-            <div class="upload-instructions hover-effects lift-effect">
-                <h2><i class="fas fa-info-circle"></i> <span data-i18n="wizard.heading">Nasıl Başlayacağınız</span></h2>
+            <div class="upload-card dropzone hover-effects card-style" data-upload-type="any" id="dropzone">
+                <div class="dropzone-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div>
+                <h2 data-i18n="drop.title">Instagram ZIP dosyanı buraya bırak</h2>
+                <p class="card-description" data-i18n-html="drop.body">ZIP'i açmana gerek yok. İstersen <strong>followers_1.html</strong> ile <strong>following.html</strong> dosyalarını ya da klasörü de bırakabilirsin.</p>
+                <div class="dropzone-actions">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="anyFile" accept=".zip,.html,application/zip,text/html" multiple class="file-input" aria-label="ZIP ya da HTML dosyası seç" data-i18n-attr="aria-label:drop.choose">
+                        <label for="anyFile" class="file-label"><i class="fas fa-file-archive"></i> <span data-i18n="drop.choose">ZIP ya da HTML seç</span></label>
+                    </div>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="folderFile" webkitdirectory directory multiple class="file-input" aria-label="Dışa Aktarım Klasörü" data-i18n-attr="aria-label:upload.folderLabel">
+                        <label for="folderFile" class="file-label file-label-ghost"><i class="fas fa-folder-open"></i> <span data-i18n="drop.folder">Klasör seç</span></label>
+                    </div>
+                </div>
+                <div class="file-status" id="folderStatus" role="status"></div>
+                <p class="privacy-note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span data-i18n="drop.privacy">Dosyaların cihazından çıkmaz; her şey tarayıcında çalışır.</span></p>
+            </div>
+            <p class="howto-link"><span data-i18n="drop.noData">Verin henüz yok mu?</span> <button type="button" class="link-btn" data-howto-toggle aria-controls="howto" aria-expanded="false"><span data-i18n="drop.howto">Instagram'dan nasıl indirilir?</span></button></p>
+            <details class="manual-upload">
+                <summary data-i18n="drop.manual">Dosyaları tek tek yükle</summary>
+                <div class="upload-cards">
+                <div class="upload-card hover-effects card-style" data-upload-type="followers">
+                    <h2><i class="fas fa-users"></i> <span data-i18n="upload.followers">Takipçiler Dosyası</span></h2>
+                    <p class="card-description" data-i18n-html="upload.followersBody">İndirilen ZIP dosyasından <strong>followers_1.html</strong> veya <strong>followers.html</strong> dosyasını yükleyin</p>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="followersFile" accept=".html" class="file-input" aria-label="Takipçiler Dosyası" data-i18n-attr="aria-label:upload.followers">
+                        <label for="followersFile" class="file-label">
+                            <i class="fas fa-upload"></i>
+                            <span data-i18n="upload.selectFollowers">Sürükle ya da Seç - followers.html</span>
+                        </label>
+                    </div>
+                    <div class="file-status" id="followersStatus"></div>
+                </div>
+
+                <div class="upload-card hover-effects card-style" data-upload-type="following">
+                    <h2><i class="fas fa-user-plus"></i> <span data-i18n="upload.following">Takip Edilenler Dosyası</span></h2>
+                    <p class="card-description" data-i18n-html="upload.followingBody">İndirilen ZIP dosyasından <strong>following.html</strong> dosyasını yükleyin</p>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="followingFile" accept=".html" class="file-input" aria-label="Takip Edilenler Dosyası" data-i18n-attr="aria-label:upload.following">
+                        <label for="followingFile" class="file-label">
+                            <i class="fas fa-upload"></i>
+                            <span data-i18n="upload.selectFollowing">Sürükle ya da Seç - following.html</span>
+                        </label>
+                    </div>
+                    <div class="file-status" id="followingStatus"></div>
+                </div>
+
+                </div>
+                <div class="action-buttons">
+                <button id="analyzeBtn" class="btn btn-primary hover-effects glow-effect ripple-effect" disabled>
+                    <i class="fas fa-chart-line"></i>
+                    <span data-i18n="actions.analyze">Analiz Et</span>
+                </button>
+                <button id="clearBtn" class="btn btn-secondary hover-effects scale-effect">
+                    <i class="fas fa-trash"></i>
+                    <span data-i18n="actions.clear">Temizle</span>
+                </button>
+            </div>
+            </details>
+        </div>
+    </section>
+
+    <!-- Instructions Section -->
+    <section class="instructions-section" id="howto" hidden>
+        <div class="container">
+            <div class="upload-instructions">
+                <div class="howto-head"><h2><i class="fas fa-info-circle"></i> <span data-i18n="wizard.heading">Nasıl Başlayacağınız</span></h2><button type="button" class="howto-close" data-howto-close aria-label="Kapat" data-i18n-attr="aria-label:help.close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
                 <p data-i18n="wizard.intro">Instagram verilerinizi analiz etmek için aşağıdaki adımları takip edin:</p>
                 <div class="wizard-carousel">
                     <button class="wizard-arrow wizard-arrow-left" aria-label="Önceki adım" data-i18n-attr="aria-label:wizard.previous"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -267,68 +332,6 @@
         </div>
     </section>
             
-    <!-- Upload Section -->
-    <section class="upload-section">
-        <div class="container">
-            <div class="upload-cards">
-                <div class="upload-card hover-effects card-style" data-upload-type="followers">
-                    <h2><i class="fas fa-users"></i> <span data-i18n="upload.followers">Takipçiler Dosyası</span></h2>
-                    <p class="card-description" data-i18n-html="upload.followersBody">İndirilen ZIP dosyasından <strong>followers_1.html</strong> veya <strong>followers.html</strong> dosyasını yükleyin</p>
-                    <div class="file-input-wrapper">
-                        <input type="file" id="followersFile" accept=".html" class="file-input" aria-label="Takipçiler Dosyası" data-i18n-attr="aria-label:upload.followers">
-                        <label for="followersFile" class="file-label">
-                            <i class="fas fa-upload"></i>
-                            <span data-i18n="upload.selectFollowers">Sürükle ya da Seç - followers.html</span>
-                        </label>
-                    </div>
-                    <div class="file-status" id="followersStatus"></div>
-                </div>
-
-                <div class="upload-card hover-effects card-style" data-upload-type="following">
-                    <h2><i class="fas fa-user-plus"></i> <span data-i18n="upload.following">Takip Edilenler Dosyası</span></h2>
-                    <p class="card-description" data-i18n-html="upload.followingBody">İndirilen ZIP dosyasından <strong>following.html</strong> dosyasını yükleyin</p>
-                    <div class="file-input-wrapper">
-                        <input type="file" id="followingFile" accept=".html" class="file-input" aria-label="Takip Edilenler Dosyası" data-i18n-attr="aria-label:upload.following">
-                        <label for="followingFile" class="file-label">
-                            <i class="fas fa-upload"></i>
-                            <span data-i18n="upload.selectFollowing">Sürükle ya da Seç - following.html</span>
-                        </label>
-                    </div>
-                    <div class="file-status" id="followingStatus"></div>
-                </div>
-
-                <div class="upload-card hover-effects card-style upload-card-wide" data-upload-type="folder">
-                    <h2><i class="fas fa-folder-open"></i> <span data-i18n="upload.folder">Tüm Klasörü Yükle</span></h2>
-                    <p class="card-description" data-i18n-html="upload.folderBody">ZIP içindeki <strong>connections/followers_and_following</strong> klasörünü seçerek tüm HTML dosyalarını otomatik analiz edin</p>
-                    <div class="file-input-wrapper">
-                        <input type="file" id="folderFile" webkitdirectory directory multiple class="file-input" aria-label="Dışa Aktarım Klasörü" data-i18n-attr="aria-label:upload.folderLabel">
-                        <label for="folderFile" class="file-label">
-                            <i class="fas fa-folder-plus"></i>
-                            <span data-i18n="upload.selectFolder">Klasör Seç - followers_and_following</span>
-                        </label>
-                    </div>
-                    <div class="file-status" id="folderStatus"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Action Buttons Section -->
-    <section class="action-section">
-        <div class="container">
-            <div class="action-buttons">
-                <button id="analyzeBtn" class="btn btn-primary hover-effects glow-effect ripple-effect" disabled>
-                    <i class="fas fa-chart-line"></i>
-                    <span data-i18n="actions.analyze">Analiz Et</span>
-                </button>
-                <button id="clearBtn" class="btn btn-secondary hover-effects scale-effect">
-                    <i class="fas fa-trash"></i>
-                    <span data-i18n="actions.clear">Temizle</span>
-                </button>
-            </div>
-        </div>
-    </section>
-
     <!-- Results Section -->
     <section class="results-section" id="resultsSection" style="display: none;">
         <div class="container">
@@ -373,6 +376,20 @@
                             <div class="stat-info">
                                 <h3 id="mutualCount">0</h3>
                                 <p data-i18n="feature.mutual">Karşılıklı Takip</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" data-feature="lostFollowers" data-available="false">
+                            <div class="stat-icon"><i class="fas fa-user-minus"></i></div>
+                            <div class="stat-info">
+                                <h3 id="lostFollowersCount">0</h3>
+                                <p data-i18n="stats.lostFollowers">Seni Bırakan</p>
+                            </div>
+                        </div>
+                        <div class="stat-card" data-feature="newFollowers" data-available="false">
+                            <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+                            <div class="stat-info">
+                                <h3 id="newFollowersCount">0</h3>
+                                <p data-i18n="stats.newFollowers">Yeni Takipçi</p>
                             </div>
                         </div>
                         <div class="stat-card" data-feature="blocked" data-available="false">
@@ -436,6 +453,12 @@
                         <button class="tab-btn" data-feature="mutual" data-tab="mutual" data-available="false">
                             <i class="fas fa-heart"></i> <span data-i18n="feature.mutual" data-i18n="feature.mutual">Karşılıklı Takip</span>
                         </button>
+                        <button class="tab-btn" data-feature="lostFollowers" data-tab="lostFollowers" data-available="false">
+                            <i class="fas fa-user-minus"></i> <span data-i18n="feature.lostFollowers">Seni Bırakanlar</span>
+                        </button>
+                        <button class="tab-btn" data-feature="newFollowers" data-tab="newFollowers" data-available="false">
+                            <i class="fas fa-user-plus"></i> <span data-i18n="feature.newFollowers">Yeni Takipçiler</span>
+                        </button>
                         <button class="tab-btn" data-feature="blocked" data-tab="blocked" data-available="false">
                             <i class="fas fa-ban"></i> <span data-i18n="feature.blocked">Engellenenler</span>
                         </button>
@@ -475,6 +498,29 @@
                     <input type="text" id="searchInput" placeholder="Kullanıcı adı ara..." aria-label="Kullanıcı adı ara" data-i18n-attr="placeholder:search.placeholder;aria-label:search.label">
                 </div>
 
+                <div class="list-tools">
+                    <label class="sort-select">
+                        <span class="visually-hidden" data-i18n="sort.label">Sırala</span>
+                        <select id="sortSelect" aria-label="Sırala" data-i18n-attr="aria-label:sort.label">
+                            <option value="recent" data-i18n="sort.recent">En yeni önce</option>
+                            <option value="oldest" data-i18n="sort.oldest">En eski önce</option>
+                            <option value="az" data-i18n="sort.az">A → Z</option>
+                        </select>
+                    </label>
+                    <div class="export-actions">
+                        <button type="button" class="tool-btn" data-export="copy"><i class="fas fa-copy" aria-hidden="true"></i> <span data-i18n="export.copy">Kopyala</span></button>
+                        <button type="button" class="tool-btn" data-export="csv"><i class="fas fa-download" aria-hidden="true"></i> CSV</button>
+                        <button type="button" class="tool-btn" data-export="txt"><i class="fas fa-download" aria-hidden="true"></i> TXT</button>
+                    </div>
+                    <span class="tool-status" id="toolStatus" role="status"></span>
+                </div>
+
+                <div class="history-notice" id="historyNotice" hidden>
+                    <i class="fas fa-history" aria-hidden="true"></i>
+                    <p id="historyText"></p>
+                    <button type="button" class="link-btn" id="clearHistoryBtn" data-i18n="history.clear">Geçmişi sil</button>
+                </div>
+
                 <div class="list-accuracy-notice" id="listAccuracyNotice" hidden>
                     <i class="fas fa-info-circle" aria-hidden="true"></i>
                     <p data-i18n="results.accuracy">Instagram'ın dışa aktardığı verilerde silinmiş, kapatılmış veya artık mevcut olmayan hesaplar da yer alabilir. Bu listedeki kullanıcı adları ve sayılar, Instagram uygulamasındaki güncel durumla tam olarak örtüşmeyebilir.</p>
@@ -485,6 +531,8 @@
                     <div id="followingList" class="user-list"></div>
                     <div id="notFollowingList" class="user-list"></div>
                     <div id="mutualList" class="user-list"></div>
+                    <div id="lostFollowersList" class="user-list"></div>
+                    <div id="newFollowersList" class="user-list"></div>
                     <div id="blockedList" class="user-list"></div>
                     <div id="closeFriendsList" class="user-list"></div>
                     <div id="pendingRequestsList" class="user-list"></div>
@@ -506,52 +554,6 @@
             <p data-i18n="actions.loading">Analiz ediliyor...</p>
         </div>
 
-        <!-- Info Modal -->
-        <div class="modal" id="infoModal" style="display: none;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2><i class="fas fa-info-circle"></i> <span data-i18n="help.title">Nasıl Kullanılır?</span></h2>
-                    <button class="close-btn" id="closeModal" aria-label="Kapat" data-i18n-attr="aria-label:help.close">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <div class="info-step">
-                        <h3><i class="fas fa-download"></i> <span data-i18n="help.stepDownload">1. Adım: Veri İndirme</span></h3>
-                        <div class="info-instagram-steps">
-                          <strong data-i18n="help.downloadTitle">Instagram Veri İndirme Adımları:</strong>
-                          <ol>
-                            <li data-i18n-html="help.profileMenu">Instagram uygulamasında profilinizden <b>3 çizgi menüsü</b>ne tıklayın.</li>
-                            <li data-i18n-html="help.settings"><b>Ayarlar → Hesaplar Merkezi</b> yolunu izleyin.</li>
-                            <li data-i18n-html="help.export"><b>Bilgilerin ve İzinlerin → Bilgilerini Dışa Aktar</b> seçeneğine tıklayın.</li>
-                            <li data-i18n-html="help.createExport"><b>Dışa Aktarım Oluştur</b> ve ardından <b>Cihaza Aktar</b>'ı seçin.</li>
-                            <li>
-                              <span data-i18n="help.options">Açılan menüde:</span>
-                              <ul>
-                                <li data-i18n-html="help.customize"><b>Bilgilerimi Özelleştir:</b> Bağlantılar bölümünü işaretleyin (takipçiler ve takip edilenler)</li>
-                                <li data-i18n-html="help.dateRange"><b>Tarih Aralığı:</b> Her zaman</li>
-                                <li data-i18n-html="help.format"><b>Format:</b> HTML</li>
-                                <li data-i18n-html="help.quality"><b>Medya Kalitesi:</b>  yüksek kalite </li>
-                              </ul>
-                            </li>
-                            <li data-i18n-html="help.startExport"><b>Dışa aktarmayı başlat</b> butonuna tıklayın.</li>
-                            <li data-i18n="help.download">Bir süre sonra seçtiğiniz e-posta adresinize indirme bağlantısı gelecektir. Şifrenizi girerek ZIP dosyasını indirin ve analiz için gerekli HTML dosyalarını buraya yükleyin.</li>
-                          </ol>
-                        </div>
-                    </div>
-                    <div class="info-step">
-                        <h3><i class="fas fa-upload"></i> <span data-i18n="help.stepUpload">2. Adım: Dosya Yükleme</span></h3>
-                        <p data-i18n-html="help.upload">İndirilen ZIP dosyasından <strong>followers_1.html</strong> (veya followers.html) ve <strong>following.html</strong> dosyalarını yükleyin. Alternatif olarak <strong>followers_and_following</strong> klasörünün tamamını seçebilirsiniz.</p>
-                    </div>
-                    <div class="info-step">
-                        <h3><i class="fas fa-chart-line"></i> <span data-i18n="help.stepAnalyze">3. Adım: Analiz</span></h3>
-                        <p data-i18n="help.analyze">Analiz Et butonuna tıklayarak takipçi analizinizi görün.</p>
-                    </div>
-                    <div class="info-note">
-                        <p><i class="fas fa-shield-alt"></i> <span data-i18n-html="help.privacy"><strong>Güvenlik:</strong> Tüm işlemler tamamen tarayıcınızda yapılır, verileriniz hiçbir sunucuya gönderilmez.</span></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     <!-- Footer -->
     <footer class="dp-footer" data-repo="https://github.com/dogukannparlak/instagram-analiz-araci">&copy; 2026 Doğukan Parlak</footer>
 
@@ -568,6 +570,7 @@
     <script src="js/dp-footer.js" defer></script>
     <script src="js/dp-spotlight.js" data-spot=".card-style" defer></script>
     <script src="js/i18n.js"></script>
+    <script src="js/zip.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>
