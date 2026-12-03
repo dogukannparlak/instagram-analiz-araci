@@ -2728,3 +2728,13 @@ body[data-theme="light"] .file-status.error { color: #b91c1c; }
   --dpn-menu-shadow: 0 14px 36px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
   --dpn-menu-blur: blur(18px) saturate(160%); --dpn-row: rgba(0,0,0,0.06); --dpn-border: rgba(0,0,0,0.08);
 }
+
+/* Sonuçların altındaki açılır uyarı */
+.results-notice { margin-top: var(--space-xl); border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass-subtle); }
+.results-notice > summary { cursor: pointer; padding: 14px 18px; list-style: none; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); }
+.results-notice > summary::-webkit-details-marker { display: none; }
+.results-notice > summary::after { content: '\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 0.7rem; margin-left: auto; transition: transform 150ms; }
+.results-notice[open] > summary::after { transform: rotate(180deg); }
+.results-notice > summary:hover { color: var(--text-primary); }
+.results-notice-body { padding: 0 18px 16px; color: var(--text-secondary); font-size: 0.85rem; line-height: 1.55; }
+.results-notice-body p { margin: 0 0 8px; }

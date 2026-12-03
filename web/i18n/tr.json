@@ -175,5 +175,8 @@
     "emptyList.newFollowers": "Yeni takipçiler",
     "results.followedYouOn": "takip: {date}",
     "results.youFollowedOn": "takip ettin: {date}",
-    "drop.restored": "✅ Son analiz geri yüklendi ({date}). Yeni dosya bırakırsan yenisiyle değişir."
+    "drop.restored": "✅ Son analiz geri yüklendi ({date}). Yeni dosya bırakırsan yenisiyle değişir.",
+    "notice.title": "Bazı hesaplar açılmıyor mu?",
+    "notice.p1": "Profil bağlantısı \"Üzgünüz, bu sayfaya ulaşılamıyor\" diyorsa hesap kapatılmış, silinmiş, kullanıcı adı değişmiş ya da seni engellemiş olabilir.",
+    "notice.p2": "Instagram dışa aktarımı bu hesapları listede tutabilir; bu yüzden sayılarda ve listelerde görünmeye devam ederler. Takipten çıkmadan önce profilini Instagram'dan kontrol et."
 }
