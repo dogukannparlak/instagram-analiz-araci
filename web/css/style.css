@@ -212,7 +212,7 @@
 }
 
 .hover-effects.glow-effect:hover {
-    box-shadow: 0 0 20px var(--accent-soft);
+    box-shadow: 0 0 20px var(--glow-hover);
 }
 
 .hover-effects.ripple-effect:hover {
@@ -467,8 +467,8 @@ section {
 
 /* Dark theme upload card effects */
 body[data-theme="dark"] .upload-card.drag-over {
-    box-shadow: 0 20px 60px rgba(99, 102, 241, 0.3);
-    border-color: rgba(99, 102, 241, 0.6);
+    box-shadow: var(--shadow-strong);
+    border-color: var(--glass-border-hover);
     background: var(--glass-strong);
 }
 
@@ -525,7 +525,7 @@ body[data-theme="dark"] .upload-card.drag-over {
 .file-label:hover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     background: var(--hover-bg);
-    border-color: var(--accent-color);
+    border-color: var(--glass-border-hover);
 }
 
 .file-label i {
@@ -580,7 +580,7 @@ body[data-theme="dark"] .upload-card.drag-over {
 
 .btn-primary:not(:disabled):hover {
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    box-shadow: var(--shadow-medium);
     background: var(--hover-bg);
 }
 
@@ -723,8 +723,8 @@ body[data-theme="dark"] .btn-primary:not(:disabled):hover {
 
 .carousel-arrow:hover:not(:disabled) {
     color: var(--text-primary);
-    border-color: var(--accent-color);
-    background: rgba(99, 102, 241, 0.12);
+    border-color: var(--glass-border-hover);
+    background: var(--glass-strong);
     transform: scale(1.08);
 }
 
@@ -966,12 +966,12 @@ body[data-theme="light"] .features-panel {
 .stat-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
-    border-color: var(--accent-color);
+    border-color: var(--glass-border-hover);
 }
 
 /* Dark theme stat card hover */
 body[data-theme="dark"] .stat-card:hover {
-    box-shadow: 0 12px 36px rgba(99, 102, 241, 0.18);
+    box-shadow: var(--shadow-medium);
     border-color: var(--glass-border-hover);
     background: var(--glass-strong);
 }
@@ -1361,7 +1361,7 @@ body[data-theme="dark"] .search-box input:focus {
 .user-item:hover {
     background: var(--hover-bg);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-    border-color: var(--accent-color);
+    border-color: var(--glass-border-hover);
 }
 
 .user-item {
@@ -1749,7 +1749,7 @@ body[data-theme="light"] .spinner {
 
 .mobile-menu-content a:hover,
 .mobile-menu-content a.active {
-    color: var(--accent-color);
+    color: var(--text-primary);
     padding-left: 10px;
 }
 
@@ -1846,15 +1846,15 @@ body[data-theme="light"] .spinner {
 }
 
 .mobile-info-btn:hover {
-    background: rgba(99, 102, 241, 0.25);
-    border-color: var(--accent);
+    background: var(--glass-strong);
+    border-color: var(--glass-border-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-medium);
 }
 
 .mobile-theme-btn:hover {
     background: var(--hover-bg);
-    border-color: var(--accent-color);
+    border-color: var(--glass-border-hover);
     transform: translateY(-2px);
     box-shadow: var(--shadow-medium);
 }
@@ -2752,7 +2752,7 @@ nav {
 }
 .wizard-arrow:hover:not(:disabled) {
   background: var(--glass-medium);
-  color: var(--accent);
+  color: var(--text-primary);
   border-color: var(--glass-border-hover);
   transform: translateY(-2px) scale(1.05);
   box-shadow: var(--shadow-strong);
@@ -2932,8 +2932,8 @@ nav {
     order: 2;
   }
   .wizard-arrow:hover:not(:disabled) {
-    background: var(--accent-color);
-    color: white;
+    background: var(--glass-strong);
+    color: var(--text-primary);
     transform: scale(1.1);
     box-shadow: var(--shadow-strong);
   }
