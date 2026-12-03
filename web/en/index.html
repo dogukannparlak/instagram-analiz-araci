@@ -37,6 +37,7 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dp-nav.css">
     <link rel="stylesheet" href="../css/dp-footer.css">
     <link rel="stylesheet" href="../css/dp-spotlight.css">
 
@@ -71,137 +72,8 @@
 </head>
 
 <body data-theme="dark">
-    <!-- Navigation -->
-    <header class="header">
-        <nav class="navbar">
-            <div>
-                <!-- Left Section -->
-                <div class="nav-left">
-                    <!-- Back Button -->
-                    <button id="backBtn" class="back-btn" aria-label="Back" data-i18n-attr="aria-label:nav.back" style="display: none;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-                        </svg>
-                    </button>
-                    <a href="./" class="nav-brand" data-i18n="nav.brand">Doğukan Parlak</a>
-                </div>
-
-                <!-- Center Section -->
-                <div class="nav-center">
-                    <a href="./" data-i18n="nav.home">Home</a>
-                    <a href="https://dogukanparlak.com/about" target="_blank" rel="noopener" data-i18n="nav.about">About</a>
-                    <a href="https://dogukanparlak.com/projects" target="_blank" rel="noopener" data-i18n="nav.projects">Projects</a>
-                    <a href="https://dogukanparlak.com/contact" target="_blank" rel="noopener" data-i18n="nav.contact">Contact</a>
-                    <a href="https://dogukanparlak.com" target="_blank" rel="noopener" data-i18n="nav.blog">Blog</a>
-                </div>
-
-                <!-- Right Section -->
-                <div class="nav-right">
-                    <div class="navbar-social">
-                <a href="https://www.instagram.com/dogukanparlak_" target="_blank" rel="noopener" aria-label="Instagram" data-i18n-attr="aria-label:social.instagram">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                    </svg>
-                </a>
-
-                <a href="https://github.com/dogukannparlak" target="_blank" rel="noopener" aria-label="GitHub" data-i18n-attr="aria-label:social.github">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                </a>
-
-                <a href="https://x.com/dogukannparlak" target="_blank" rel="noopener" aria-label="X/Twitter" data-i18n-attr="aria-label:social.twitter">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                    </svg>
-                </a>
-
-
-                    <!-- Info Button -->
-                    <button id="infoBtn" class="info-btn" aria-label="How to use" data-i18n-attr="aria-label:help.label">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-                        </svg>
-                    </button>
-
-                    <!-- Desktop Theme Toggle Button -->
-                    <button class="theme-toggle" aria-label="Toggle theme" data-i18n-attr="aria-label:nav.theme">
-                        <svg class="sun-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
-                        </svg>
-                        <svg class="moon-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z"/>
-                        </svg>
-                    </button>
-                    <a class="language-switch" href="../" hreflang="tr" lang="tr" aria-label="Türkçeye geç" data-i18n="lang.switch" data-i18n-attr="href:lang.href;hreflang:lang.target;lang:lang.target;aria-label:lang.label">TR</a>
-                </div>
-
-                    <!-- Mobile Menu Toggle -->
-                    <button class="mobile-menu-toggle" aria-label="Toggle mobile menu" data-i18n-attr="aria-label:nav.mobile">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </button>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-<!-- Mobile Menu -->
-<div class="mobile-menu">
-    <div class="mobile-menu-content">
-        <a href="./" class="active" data-i18n="nav.home">Home</a>
-        <a href="https://dogukanparlak.com/about" target="_blank" rel="noopener" data-i18n="nav.about">About</a>
-        <a href="https://dogukanparlak.com/projects" target="_blank" rel="noopener" data-i18n="nav.projects">Projects</a>
-        <a href="https://dogukanparlak.com/contact" target="_blank" rel="noopener" data-i18n="nav.contact">Contact</a>
-        <a href="https://dogukanparlak.com" target="_blank" rel="noopener" data-i18n="nav.blog">Blog</a>
-
-        <div class="mobile-menu-sep" aria-hidden="true"></div>
-        <!-- Mobile Social Media Links -->
-        <div class="mobile-menu-social">
-            <a href="https://www.instagram.com/dogukanparlak_" target="_blank" rel="noopener" aria-label="Instagram" data-i18n-attr="aria-label:social.instagram">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                </svg>
-            </a>
-
-            <a href="https://github.com/dogukannparlak" target="_blank" rel="noopener" aria-label="GitHub" data-i18n-attr="aria-label:social.github">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-            </a>
-
-            <a href="https://x.com/dogukannparlak" target="_blank" rel="noopener" aria-label="X/Twitter" data-i18n-attr="aria-label:social.twitter">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-            </a>
-        </div>
-        <div class="mobile-menu-sep" aria-hidden="true"></div>
-        <!-- Mobile Info & Theme Section -->
-        <div class="mobile-menu-controls">
-            <!-- Mobile Info Button -->
-            <button id="mobileInfoBtn" class="mobile-info-btn" aria-label="How to use" data-i18n-attr="aria-label:help.label">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-                </svg>
-                <span data-i18n="help.title">How to Use</span>
-            </button>
-            
-            <!-- Mobile Theme Toggle Button -->
-            <button class="theme-toggle mobile-theme-btn" aria-label="Toggle theme" data-i18n-attr="aria-label:nav.theme">
-                <svg class="sun-icon" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
-                </svg>
-                <svg class="moon-icon" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z"/>
-                </svg>
-                
-            </button>
-            <a class="language-switch mobile-language-switch" href="../" hreflang="tr" lang="tr" aria-label="Türkçeye geç" data-i18n="lang.switch" data-i18n-attr="href:lang.href;hreflang:lang.target;lang:lang.target;aria-label:lang.label">TR</a>
-        </div>
-    </div>
-</div>
+    <div class="dpn" data-brand="Takipçi Analizi" data-brand-en="Follower Analyzer" data-lang-mode="link" data-back data-info></div>
+    <script src="../js/dp-nav.js"></script>
 
     <!-- Hero Section -->
     <main>
@@ -221,15 +93,11 @@
             <div class="upload-card dropzone hover-effects card-style" data-upload-type="any" id="dropzone">
                 <div class="dropzone-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div>
                 <h2 data-i18n="drop.title">Drop your Instagram ZIP here</h2>
-                <p class="card-description" data-i18n-html="drop.body">No need to unzip it. You can also drop <strong>followers_1.html</strong> and <strong>following.html</strong>, or the whole folder.</p>
+                <p class="card-description" data-i18n-html="drop.body">No need to unzip it; the file is read on your device, in the browser.</p>
                 <div class="dropzone-actions">
                     <div class="file-input-wrapper">
-                        <input type="file" id="anyFile" accept=".zip,.html,application/zip,text/html" multiple class="file-input" aria-label="Choose ZIP or HTML" data-i18n-attr="aria-label:drop.choose">
-                        <label for="anyFile" class="file-label"><i class="fas fa-file-archive"></i> <span data-i18n="drop.choose">Choose ZIP or HTML</span></label>
-                    </div>
-                    <div class="file-input-wrapper">
-                        <input type="file" id="folderFile" webkitdirectory directory multiple class="file-input" aria-label="Export Folder" data-i18n-attr="aria-label:upload.folderLabel">
-                        <label for="folderFile" class="file-label file-label-ghost"><i class="fas fa-folder-open"></i> <span data-i18n="drop.folder">Choose folder</span></label>
+                        <input type="file" id="anyFile" accept=".zip,application/zip" class="file-input" aria-label="Choose ZIP" data-i18n-attr="aria-label:drop.choose">
+                        <label for="anyFile" class="file-label"><i class="fas fa-file-archive"></i> <span data-i18n="drop.choose">Choose ZIP</span></label>
                     </div>
                 </div>
                 <div class="file-status" id="folderStatus" role="status"></div>

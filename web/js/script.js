@@ -713,45 +713,9 @@ class InstagramAnalyzer {
             });
         });
 
-        // Mobile menu toggle
-        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-        const mobileMenu = document.querySelector('.mobile-menu');
-        
-        if (mobileMenuToggle && mobileMenu) {
-            mobileMenuToggle.addEventListener('click', () => {
-                mobileMenuToggle.classList.toggle('active');
-                mobileMenu.classList.toggle('active');
-                document.body.classList.toggle('mobile-menu-open');
-            });
-
-            // Close mobile menu when clicking outside
-            document.addEventListener('click', (e) => {
-                if (!mobileMenu.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
-                    mobileMenuToggle.classList.remove('active');
-                    mobileMenu.classList.remove('active');
-                    document.body.classList.remove('mobile-menu-open');
-                }
-            });
-
-            // Close mobile menu when clicking on a link
-            const mobileMenuLinks = mobileMenu.querySelectorAll('a');
-            mobileMenuLinks.forEach(link => {
-                link.addEventListener('click', () => {
-                    mobileMenuToggle.classList.remove('active');
-                    mobileMenu.classList.remove('active');
-                    document.body.classList.remove('mobile-menu-open');
-                });
-            });
-        }
-
-        // "Nasıl başlarım" paneli: navbar bilgi düğmeleri ve yükleme alanındaki bağlantı aynı paneli açar
+        // "Nasıl başlarım" paneli: menüdeki bilgi düğmesi ve yükleme alanındaki bağlantı aynı paneli açar
         document.getElementById('infoBtn').addEventListener('click', () => {
             this.toggleHowTo(true);
-        });
-
-        document.getElementById('mobileInfoBtn').addEventListener('click', () => {
-            this.toggleHowTo(true);
-            this.closeMobileMenu();
         });
 
         document.querySelectorAll('[data-howto-toggle]').forEach((button) => {
@@ -938,6 +902,11 @@ class InstagramAnalyzer {
         if (files.length === 0) {
             return;
         }
+        if (!files.some((file) => this.isZipFile(file))) {
+            this.updateFileStatus('folderStatus', t('drop.onlyZip'), 'error');
+            this.checkAnalyzeButton();
+            return;
+        }
         const sources = [];
         let sawJson = false;
 
@@ -949,8 +918,6 @@ class InstagramAnalyzer {
                     sawJson = sawJson || names.some((name) => /followers_and_following\/.*\.json$/i.test(name));
                     const entries = await instagramZip.extract(file, (name) => this.isConnectionEntry(name));
                     entries.forEach((entry) => sources.push({ name: entry.name.split('/').pop(), text: entry.text }));
-                } else if (this.isHtmlFile(file)) {
-                    sources.push({ name: file.name, text: await this.readFileAsText(file) });
                 }
             } catch (error) {
                 console.error('Upload error:', error);
@@ -2190,16 +2157,6 @@ class InstagramAnalyzer {
         this.toggleHowTo(false);
     }
 
-    closeMobileMenu() {
-        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-        const mobileMenu = document.querySelector('.mobile-menu');
-        
-        if (mobileMenuToggle && mobileMenu) {
-            mobileMenuToggle.classList.remove('active');
-            mobileMenu.classList.remove('active');
-            document.body.classList.remove('mobile-menu-open');
-        }
-    }
 }
 
 // Initialize the application when DOM is loaded
