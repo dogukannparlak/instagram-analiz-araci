@@ -550,8 +550,20 @@ class InstagramAnalyzer {
     }
 
     initializeTheme() {
-        // Check for saved theme preference or default to dark mode
-        const savedTheme = localStorage.getItem('theme') || 'dark';
+        // Kayıtlı seçim yoksa sistem temasını izle
+        let stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const savedTheme = stored || systemTheme;
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            let s = null;
+            try { s = localStorage.getItem('theme'); } catch (err) {}
+            if (s) return;
+            const t = e.matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            document.body.setAttribute('data-theme', t);
+            this.updateThemeIcon(t);
+        });
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.body.setAttribute('data-theme', savedTheme);
         this.updateThemeIcon(savedTheme);
