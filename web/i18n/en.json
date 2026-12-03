@@ -178,5 +178,7 @@
     "drop.restored": "✅ Your last analysis was restored ({date}). Drop a new file to replace it.",
     "notice.title": "Some accounts won't open?",
     "notice.p1": "If a profile link says \"Sorry, this page isn't available\", the account may be deactivated, deleted, renamed, or may have blocked you.",
-    "notice.p2": "The Instagram export can keep these accounts in the list, so they still show up in counts and lists. Check the profile on Instagram before you unfollow."
+    "notice.p2": "The Instagram export can keep these accounts in the list, so they still show up in counts and lists. Check the profile on Instagram before you unfollow.",
+    "results.clear": "Clear",
+    "results.clearConfirm": "Delete the saved analysis from this device?"
 }

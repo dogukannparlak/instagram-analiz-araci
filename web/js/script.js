@@ -834,6 +834,11 @@ class InstagramAnalyzer {
             this.analyzeData();
         });
 
+        document.getElementById('clearResultsBtn')?.addEventListener('click', () => {
+            if (window.confirm(t('results.clearConfirm'))) {
+                this.clearAll();
+            }
+        });
         document.getElementById('clearBtn').addEventListener('click', () => {
             this.clearAll();
         });
@@ -2147,6 +2152,7 @@ class InstagramAnalyzer {
         this.history = { lostFollowers: [], newFollowers: [], previous: null };
         this.listRender = {};
         localStorage.removeItem('instagramAnalysis');
+        localStorage.removeItem('instagramAnalysisView');
         this.followerSet = new Set();
         this.followingSet = new Set();
         this.resetConnectionData();
