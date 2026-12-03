@@ -781,8 +781,8 @@ class InstagramAnalyzer {
         });
 
         // "Nasıl başlarım" paneli: menüdeki bilgi düğmesi ve yükleme alanındaki bağlantı aynı paneli açar
-        document.getElementById('infoBtn').addEventListener('click', () => {
-            this.toggleHowTo(true);
+        document.querySelectorAll('[data-info-btn]').forEach((button) => {
+            button.addEventListener('click', () => this.toggleHowTo(true));
         });
 
         document.querySelectorAll('[data-howto-toggle]').forEach((button) => {
