@@ -233,6 +233,7 @@ class InstagramAnalyzer {
             return;
         }
 
+        overlay.dataset.theme = document.body.dataset.theme || 'dark';
         overlay.hidden = !isOpen;
         overlay.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
         if (button) {

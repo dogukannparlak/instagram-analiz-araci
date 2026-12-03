@@ -2688,3 +2688,43 @@ body[data-theme="light"] .file-status.error { color: #b91c1c; }
 .stats-carousel-viewport, .tabs-viewport { cursor: grab; }
 .stats-carousel-viewport.is-dragging, .tabs-viewport.is-dragging { cursor: grabbing; user-select: none; }
 .stats-carousel-viewport.is-dragging *, .tabs-viewport.is-dragging * { pointer-events: none; }
+
+/* Gösterilecek listeler paneli: navbar menüsüyle aynı cam yapı */
+.features-panel, .features-panel * { font-family: var(--font-primary); }
+.features-panel-backdrop { background: rgba(0, 0, 0, 0.35); }
+.features-panel-overlay .features-panel {
+  background: var(--dpn-menu-bg); border: 1px solid var(--dpn-menu-border); border-radius: 24px;
+  box-shadow: var(--dpn-menu-shadow);
+  -webkit-backdrop-filter: var(--dpn-menu-blur); backdrop-filter: var(--dpn-menu-blur);
+  isolation: auto;
+}
+.features-panel-header { background: transparent; border-bottom: 1px solid var(--dpn-border); padding: 20px 20px 0; }
+.features-panel h4 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+.features-panel-note { font-size: 0.85rem; color: var(--text-tertiary); }
+.features-panel-list { padding: 8px 12px 12px; }
+.features-panel label { padding: 10px 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 500; color: var(--text-primary); transition: background 150ms; }
+.features-panel label:hover { background: var(--dpn-row); }
+.features-panel input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0;
+  border: 1px solid var(--dpn-menu-border); border-radius: 6px; background: transparent; cursor: pointer;
+  display: grid; place-content: center; transition: background 150ms, border-color 150ms;
+}
+.features-panel input[type="checkbox"]::after {
+  content: ''; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform 150ms; color: var(--color-background);
+}
+.features-panel input[type="checkbox"]:checked { background: var(--text-primary); border-color: var(--text-primary); }
+.features-panel input[type="checkbox"]:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
+.features-panel-overlay[data-theme="light"] .features-panel input[type="checkbox"]::after { color: #fff; }
+.features-panel-overlay[data-theme="light"] .features-panel label { color: rgba(0,0,0,.9); }
+
+.features-panel-overlay {
+  --dpn-menu-bg: rgba(255,255,255,0.04); --dpn-menu-border: rgba(255,255,255,0.2);
+  --dpn-menu-shadow: 0 14px 40px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.25);
+  --dpn-menu-blur: blur(18px) saturate(150%); --dpn-row: rgba(255,255,255,0.10); --dpn-border: rgba(255,255,255,0.1);
+}
+.features-panel-overlay[data-theme="light"] {
+  --dpn-menu-bg: rgba(255,255,255,0.40); --dpn-menu-border: rgba(0,0,0,0.12);
+  --dpn-menu-shadow: 0 14px 36px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
+  --dpn-menu-blur: blur(18px) saturate(160%); --dpn-row: rgba(0,0,0,0.06); --dpn-border: rgba(0,0,0,0.08);
+}
