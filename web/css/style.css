@@ -27,6 +27,9 @@
 --text-primary: rgba(255, 255, 255, 0.95);
 --text-secondary: rgba(230, 230, 230, 0.8);
 --text-tertiary: rgba(180, 180, 180, 0.65);
+/* ortak footer ve kart ışığı */
+--dp-fg: var(--text-primary); --dp-mut: var(--text-secondary); --dp-dim: var(--text-tertiary);
+--dp-glass: var(--glass-medium); --dp-glass-hover: var(--glass-strong); --dp-line: var(--glass-border); --dp-line-hover: var(--glass-border-hover);
   
     /* Glow Effects - Enhanced Dark Theme */
   --glow-primary: rgba(255, 255, 255, 0.1);
@@ -168,8 +171,10 @@
 
 /* Sosyal medya hover efektleri */
 .hover-effects.social-style:hover {
-    transform: translateY(-8px) scale(1.15);
-    box-shadow: 0 12px 30px rgba(0, 122, 255, 0.3);
+    color: var(--text-primary);
+    background: var(--glass-strong);
+    border-color: var(--glass-border-hover);
+    transform: translateY(-2px);
 }
 
 /* İkon döndürme efektleri */
@@ -1853,7 +1858,8 @@ body[data-theme="light"] .spinner {
 }
 
 .mobile-menu-social a:hover {
-    background: var(--hover-bg);
+    background: var(--glass-strong);
+    border-color: var(--glass-border-hover);
     transform: translateY(-2px);
 }
 
@@ -1953,116 +1959,8 @@ body[data-theme="light"] .spinner {
     transform: rotate(90deg);
 }
 
-/* Footer Styles */
-footer {
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--backdrop-blur));
-    -webkit-backdrop-filter: blur(var(--backdrop-blur));
-    border-top: 1px solid var(--glass-border);
-    color: var(--text-primary);
-    padding: 50px 0 20px;
-    margin-top: 50px;
-}
-
-.footer-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.footer-brand h3 {
-    color: var(--accent);
-    margin-bottom: 15px;
-    font-size: 1.3rem;
-}
-
-.footer-brand p {
-    color: var(--text-secondary);
-    margin: 0;
-}
-
-.footer-links {
-    display: flex;
-    gap: 30px;
-    flex-wrap: nowrap;
-    justify-content: center;
-    margin: 20px 0;
-    overflow: visible;
-}
-
-.footer-links a {
-    position: relative;
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    padding: 2px 0;
-    white-space: nowrap;
-    flex: 0 1 auto;
-    font-size: clamp(0.85rem, 1.6vw, 1rem);
-}
-
-/* Hover için alt çizgi animasyonu */
-.footer-links a::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    width: 0%;
-    height: 2px;
-    background: var(--text-primary);
-    transition: width 0.3s ease;
-}
-
-.footer-links a:hover {
-    color: var(--text-primary);
-}
-
-.footer-links a:hover::after {
-    width: 100%;
-}
-
-.footer-social {
-    display: flex;
-    gap: 15px;
-    flex-wrap: nowrap;
-    margin: 20px 0;
-    justify-content: flex-end;
-}
-
-.footer-social a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 50%;
-    color: var(--text-primary);
-    text-decoration: none;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-}
-
-.footer-social a:hover {
-    background: var(--hover-bg);
-    transform: translateY(-2px);
-}
-
-.footer-bottom-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.footer-bottom-content p {
-    color: var(--text-secondary);
-    margin: 0;
-    font-size: 0.9rem;
-}
+/* Footer: ortak dp-footer (css/dp-footer.css). Yukarı çık düğmesi footer'da; eski yüzen düğme gizli. */
+#scrollToTop { display: none !important; }
 
 #scrollToTop {
     background: var(--glass-bg);
@@ -2081,33 +1979,6 @@ footer {
 #scrollToTop:hover {
     background: var(--hover-bg);
     transform: translateY(-2px);
-}
-
-.footer-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr; /* Sol marka | linkler | sosyal */
-    align-items: center;
-    gap: 40px;
-    padding: 0 20px;
-}
-
-/* Footer grid item alignment */
-.footer-brand { justify-self: start; }
-.footer-links { justify-self: center; }
-.footer-social { justify-self: end; }
-
-.footer-bottom {
-    text-align: center;
-    margin-top: 40px;
-    padding-top: 20px;
-    border-top: 1px solid var(--glass-border);
-    color: var(--text-secondary);
-}
-
-.footer-bottom p {
-    margin: 5px 0;
 }
 
 /* Modal Styles */
@@ -2622,8 +2493,7 @@ nav > div {
 .navbar-social a:hover {
   color: var(--text-primary);
   background: var(--glass-strong);
-  transform: translateY(-2px) scale(1.1);
-  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
 }
 
 .navbar-social a svg {
@@ -3233,41 +3103,7 @@ nav {
     to { opacity: 1; transform: translateX(0); }
 }
 
-/* ===== FOOTER MOBILE RESPONSIVE ===== */
-@media (max-width: 768px) {
-    .footer-content {
-        grid-template-columns: 1fr;
-        gap: var(--space-lg);
-        text-align: center;
-    }
-    
-    .footer-brand,
-    .footer-links,
-    .footer-social {
-        justify-self: center;
-    }
-    
-    .footer-links {
-        gap: 20px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    
-    .footer-links a {
-        font-size: 0.9rem;
-    }
-    
-    .footer-social {
-        justify-content: center;
-        gap: 12px;
-    }
-}
-
 @media (max-width: 480px) {
-    /* Footer Mobile Responsive for small screens */
-    footer {
-        padding: 30px 0 15px;
-    }
     
     .footer-content {
         padding: 0 var(--space-sm);
