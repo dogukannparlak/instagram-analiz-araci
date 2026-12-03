@@ -174,5 +174,6 @@
     "emptyList.lostFollowers": "Unfollowed you",
     "emptyList.newFollowers": "New followers",
     "results.followedYouOn": "followed: {date}",
-    "results.youFollowedOn": "you followed: {date}"
+    "results.youFollowedOn": "you followed: {date}",
+    "drop.restored": "✅ Your last analysis was restored ({date}). Drop a new file to replace it."
 }

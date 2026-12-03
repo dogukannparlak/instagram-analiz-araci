@@ -51,13 +51,14 @@ const instagramZip = (() => {
     }
 
     async function listEntries(file) {
-        const { count, size, offset } = await findCentralDirectory(file);
+        const { size, offset } = await findCentralDirectory(file);
         const cd = await readBytes(file, offset, size);
         const decoder = new TextDecoder('utf-8');
         const entries = [];
         let p = 0;
 
-        for (let n = 0; n < count && p + 46 <= cd.byteLength; n += 1) {
+        // count'a güvenme: bazı araçlar 65535'ten fazla girişte sayıyı yanlış yazar
+        while (p + 46 <= cd.byteLength) {
             if (cd.getUint32(p, true) !== SIG_CDH) {
                 break;
             }

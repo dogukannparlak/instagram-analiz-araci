@@ -316,7 +316,9 @@ class InstagramAnalyzer {
             track.style.transform = 'translateX(0)';
             this.statsPage = 0;
         } else {
-            track.style.transform = `translateX(-${this.statsPage * viewportWidth}px)`;
+            const step = perPage * (cardWidth + gap);
+            const maxOffset = Math.max(0, visibleCards.length * (cardWidth + gap) - gap - viewportWidth);
+            track.style.transform = `translateX(-${Math.min(this.statsPage * step, maxOffset)}px)`;
         }
 
         if (leftBtn) {
@@ -430,6 +432,92 @@ class InstagramAnalyzer {
         }
     }
 
+    // Trackpad (yatay tekerlek) ve dokunmatik kaydırma: istatistikler sayfa sayfa, sekmeler serbest kayar.
+    initializeCarouselScrolling() {
+        const statsViewport = document.querySelector('#statsTrack')?.parentElement;
+        const tabsViewport = document.querySelector('.tabs-viewport');
+        const tabsTrack = document.getElementById('tabsTrack');
+
+        const pageStats = (direction) => {
+            const before = this.statsPage;
+            this.statsPage += direction;
+            this.refreshStatsCarousel();
+            return this.statsPage !== before;
+        };
+
+        if (statsViewport) {
+            // Bir trackpad hareketi = bir sayfa: momentum olayları sürdükçe kilit açılmaz
+            let accumulated = 0;
+            let locked = false;
+            let quietTimer = null;
+            statsViewport.addEventListener('wheel', (event) => {
+                if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+                    return;
+                }
+                event.preventDefault();
+                clearTimeout(quietTimer);
+                quietTimer = setTimeout(() => { locked = false; accumulated = 0; }, 180);
+                if (locked) {
+                    return;
+                }
+                accumulated += event.deltaX;
+                if (Math.abs(accumulated) > 40) {
+                    pageStats(accumulated > 0 ? 1 : -1);
+                    accumulated = 0;
+                    locked = true;
+                }
+            }, { passive: false });
+            this.addSwipe(statsViewport, (dx) => pageStats(dx < 0 ? 1 : -1));
+        }
+
+        if (tabsViewport && tabsTrack) {
+            const scrollTabs = (delta) => {
+                const maxOffset = Math.max(0, tabsTrack.scrollWidth - tabsViewport.clientWidth);
+                this.tabsScrollOffset = Math.min(maxOffset, Math.max(0, (this.tabsScrollOffset || 0) + delta));
+                tabsTrack.style.transform = `translateX(-${this.tabsScrollOffset}px)`;
+            };
+            tabsViewport.addEventListener('wheel', (event) => {
+                if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+                    return;
+                }
+                event.preventDefault();
+                scrollTabs(event.deltaX);
+            }, { passive: false });
+            this.addSwipe(tabsViewport, null, (dx) => scrollTabs(-dx));
+        }
+    }
+
+    // Dokunmatik kaydırma: onSwipe bitişte (eşik 40 px), onDrag her harekette
+    addSwipe(element, onSwipe, onDrag) {
+        let startX = null;
+        let startY = null;
+        let lastX = null;
+        let horizontal = false;
+        element.addEventListener('touchstart', (event) => {
+            startX = lastX = event.touches[0].clientX;
+            startY = event.touches[0].clientY;
+            horizontal = false;
+        }, { passive: true });
+        element.addEventListener('touchmove', (event) => {
+            if (startX === null) return;
+            const x = event.touches[0].clientX;
+            const y = event.touches[0].clientY;
+            if (!horizontal && Math.abs(x - startX) > 8 && Math.abs(x - startX) > Math.abs(y - startY)) {
+                horizontal = true;
+            }
+            if (horizontal && onDrag) {
+                onDrag(x - lastX);
+            }
+            lastX = x;
+        }, { passive: true });
+        element.addEventListener('touchend', () => {
+            if (startX !== null && horizontal && onSwipe && Math.abs(lastX - startX) > 40) {
+                onSwipe(lastX - startX);
+            }
+            startX = null;
+        });
+    }
+
     initializeCarousels() {
         const statsLeft = document.querySelector('.stats-arrow-left');
         const statsRight = document.querySelector('.stats-arrow-right');
@@ -456,6 +544,8 @@ class InstagramAnalyzer {
                 this.switchTabByOffset(-1);
             });
         }
+
+        this.initializeCarouselScrolling();
 
         if (tabsRight) {
             tabsRight.addEventListener('click', () => {
@@ -680,6 +770,7 @@ class InstagramAnalyzer {
         document.getElementById('sortSelect').addEventListener('change', (e) => {
             this.sortMode = e.target.value;
             this.rerenderLists();
+            this.saveView();
         });
 
         document.querySelectorAll('[data-export]').forEach((button) => {
@@ -837,6 +928,9 @@ class InstagramAnalyzer {
     isConnectionEntry(path) {
         const lower = path.toLowerCase();
         const base = lower.split('/').pop();
+        if (lower.startsWith('__macosx/') || base.startsWith('._')) {
+            return false;
+        }
         return base.endsWith('.html') && (lower.includes('followers_and_following/') || /^followers(_\d+)?\.html$/.test(base) || base === 'following.html');
     }
 
@@ -1328,16 +1422,21 @@ class InstagramAnalyzer {
         analyzeBtn.disabled = !(hasFollowers && hasFollowing);
     }
 
-    async analyzeData() {
-        this.showLoading(true);
-        
-        // Simulate processing time for better UX
-        await this.sleep(1000);
+    async analyzeData(options = {}) {
+        const restore = Boolean(options.restore);
+        if (!restore) {
+            this.showLoading(true);
+            // Simulate processing time for better UX
+            await this.sleep(600);
+        }
         
         try {
             this.calculateAnalytics();
             this.updateStatistics();
             this.displayResults();
+            if (options.activeTab) {
+                this.switchTab(options.activeTab);
+            }
 
             document.getElementById('resultsSection').style.display = 'block';
             this.updateBackButtonVisibility();
@@ -1347,9 +1446,12 @@ class InstagramAnalyzer {
                 this.ensureActiveTabVisible();
             });
 
-            document.getElementById('resultsSection').scrollIntoView({
-                behavior: 'smooth'
-            });
+            if (!restore) {
+                this.saveAnalysis();
+                document.getElementById('resultsSection').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
             
         } catch (error) {
             console.error('Analysis error:', error);
@@ -1410,9 +1512,21 @@ class InstagramAnalyzer {
     }
 
     compareWithHistory() {
-        const key = this.exportDate ? `export:${this.exportDate}` : `analysis:${Date.now()}`;
-        const snapshots = this.loadSnapshots();
-        const previous = [...snapshots].reverse().find((snap) => snap.key !== key) || null;
+        const key = this.exportDate ? `export:${this.exportDate}` : `data:${this.hashList(this.followers)}`;
+        const snapshots = this.loadSnapshots()
+            .filter((snap) => snap && Array.isArray(snap.followers) && Number.isFinite(Number(snap.date)));
+        const currentDate = this.exportDate || Date.now();
+        // Önceki = bu export'tan daha eski olan en yeni kayıt (yükleme sırası önemli değil)
+        let previous = snapshots
+            .filter((snap) => snap.key !== key && Number(snap.date) < currentDate)
+            .sort((a, b) => Number(b.date) - Number(a.date))[0] || null;
+        if (previous) {
+            // Başka bir hesabın export'uyla karşılaştırma yapma
+            const common = previous.followers.filter((name) => this.followerSet.has(String(name).toLowerCase())).length;
+            if (common < 0.3 * Math.min(previous.followers.length, this.followers.length)) {
+                previous = null;
+            }
+        }
 
         if (previous) {
             const before = new Map(previous.followers.map((name) => [name.toLowerCase(), name]));
@@ -1427,7 +1541,8 @@ class InstagramAnalyzer {
         this.history.previous = previous;
 
         const current = { key, date: this.exportDate || Date.now(), followers: this.followers };
-        const next = snapshots.filter((snap) => snap.key !== key).concat(current).slice(-5);
+        const next = snapshots.filter((snap) => snap.key !== key).concat(current)
+            .sort((a, b) => Number(a.date) - Number(b.date)).slice(-5);
         try {
             localStorage.setItem('instagramSnapshots', JSON.stringify(next));
         } catch (error) {
@@ -1435,11 +1550,117 @@ class InstagramAnalyzer {
         }
     }
 
+    hashList(list) {
+        let hash = 0;
+        const text = [...list].map((name) => name.toLowerCase()).sort().join('\n');
+        for (let i = 0; i < text.length; i += 1) {
+            hash = (hash * 31 + text.charCodeAt(i)) | 0;
+        }
+        return `${list.length}-${(hash >>> 0).toString(36)}`;
+    }
+
+    // Son analiz bu tarayıcıda saklanır (localStorage; çerez sunucuya gider ve 4 KB ile sınırlı).
+    saveAnalysis() {
+        const data = {
+            version: 1,
+            savedAt: Date.now(),
+            followers: this.followers,
+            following: this.following,
+            connections: this.connections,
+            dates: {
+                followers: [...this.dates.followers.entries()],
+                following: [...this.dates.following.entries()],
+            },
+            exportDate: this.exportDate,
+        };
+        try {
+            localStorage.setItem('instagramAnalysis', JSON.stringify(data));
+        } catch (error) {
+            // Kota dolarsa eski analiz geri gelmesin
+            localStorage.removeItem('instagramAnalysis');
+            console.warn('Analysis could not be saved:', error);
+        }
+        this.saveView();
+    }
+
+    // Sekme ve sıralama ayrı, küçük bir anahtarda: her tıklamada tüm listeler yeniden yazılmaz
+    saveView() {
+        try {
+            localStorage.setItem('instagramAnalysisView', JSON.stringify({
+                activeTab: document.querySelector('.tab-btn.active')?.dataset.tab || null,
+                sortMode: this.sortMode,
+            }));
+        } catch {
+            // önemsiz
+        }
+    }
+
+    restoreAnalysis() {
+        try {
+            return this.restoreAnalysisUnsafe();
+        } catch (error) {
+            console.warn('Saved analysis could not be restored:', error);
+            localStorage.removeItem('instagramAnalysis');
+            return false;
+        }
+    }
+
+    restoreAnalysisUnsafe() {
+        let data;
+        try {
+            data = JSON.parse(localStorage.getItem('instagramAnalysis') || 'null');
+        } catch {
+            data = null;
+        }
+        if (!data || data.version !== 1 || !Array.isArray(data.followers) || !Array.isArray(data.following)) {
+            return false;
+        }
+        const clean = (list) => [...new Set(list.map((name) => (typeof name === 'string' ? this.normalizeUsername(name) : null)).filter(Boolean))];
+        const followers = clean(data.followers);
+        const following = clean(data.following);
+        if (followers.length === 0 || following.length === 0) {
+            return false;
+        }
+        const cleanDates = (entries) => new Map((Array.isArray(entries) ? entries : [])
+            .filter((entry) => Array.isArray(entry) && typeof entry[0] === 'string' && Number.isFinite(entry[1])));
+        let view = {};
+        try {
+            view = JSON.parse(localStorage.getItem('instagramAnalysisView') || '{}') || {};
+        } catch {
+            view = {};
+        }
+
+        this.followers = followers;
+        this.following = following;
+        const savedConnections = data.connections && typeof data.connections === 'object' ? data.connections : {};
+        Object.keys(this.connections).forEach((key) => {
+            if (Array.isArray(savedConnections[key])) {
+                this.connections[key] = clean(savedConnections[key]);
+            }
+        });
+        this.dates = {
+            followers: cleanDates(data.dates?.followers),
+            following: cleanDates(data.dates?.following),
+        };
+        this.exportDate = Number.isFinite(data.exportDate) ? data.exportDate : null;
+        if (['recent', 'oldest', 'az'].includes(view.sortMode)) {
+            this.sortMode = view.sortMode;
+            const select = document.getElementById('sortSelect');
+            if (select) select.value = view.sortMode;
+        }
+        const savedAt = Number.isFinite(data.savedAt) ? data.savedAt : Date.now();
+        this.updateFileStatus('folderStatus', t('drop.restored', { date: this.dateFormatter.format(savedAt) }), 'success');
+        this.checkAnalyzeButton();
+        this.analyzeData({ restore: true, activeTab: typeof view.activeTab === 'string' ? view.activeTab : null });
+        return true;
+    }
+
     clearHistory() {
         localStorage.removeItem('instagramSnapshots');
         this.history = { lostFollowers: [], newFollowers: [], previous: null };
         this.updateStatistics();
         this.displayResults();
+        this.ensureActiveTabVisible();
         this.refreshCarousels();
     }
 
@@ -1688,7 +1909,7 @@ class InstagramAnalyzer {
         if (format === 'csv') {
             const rows = users.map((name) => {
                 const date = this.getUserDate(name, tab);
-                return [name, `https://www.instagram.com/${name}`, date ? new Date(date).toISOString().slice(0, 10) : ''].join(',');
+                return [name, `https://www.instagram.com/${name}`, date ? (() => { const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })() : ''].join(',');
             });
             content = '\ufeff' + ['username,profile_url,date', ...rows].join('\r\n');
             type = 'text/csv;charset=utf-8';
@@ -1842,6 +2063,9 @@ class InstagramAnalyzer {
         this.filterUsers('');
         this.updateDataAccuracyNotice(tabName);
         this.refreshTabsCarousel();
+        if (this.followers.length > 0) {
+            this.saveView();
+        }
     }
 
     updateDataAccuracyNotice(tabName) {
@@ -1887,6 +2111,7 @@ class InstagramAnalyzer {
         this.mutualFollowers = [];
         this.history = { lostFollowers: [], newFollowers: [], previous: null };
         this.listRender = {};
+        localStorage.removeItem('instagramAnalysis');
         this.followerSet = new Set();
         this.followingSet = new Set();
         this.resetConnectionData();
@@ -1988,6 +2213,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
     window.instagramAnalyzer = new InstagramAnalyzer();
+    window.instagramAnalyzer.restoreAnalysis();
+    // Aynı sayfaya giden bağlantılar (marka, Ana Sayfa) sayfayı yenilemesin: başa kaydır
+    document.querySelectorAll('a[href="./"], a[href="index.html"]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            const url = new URL(link.href, location.href);
+            const samePath = (path) => path.replace(/index\.html$/, '');
+            if (samePath(url.pathname) === samePath(location.pathname)) {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    });
     initializeShortcuts();
     initializeTabRipples();
     initializeWizard();

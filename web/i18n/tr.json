@@ -174,5 +174,6 @@
     "emptyList.lostFollowers": "Seni bırakanlar",
     "emptyList.newFollowers": "Yeni takipçiler",
     "results.followedYouOn": "takip: {date}",
-    "results.youFollowedOn": "takip ettin: {date}"
+    "results.youFollowedOn": "takip ettin: {date}",
+    "drop.restored": "✅ Son analiz geri yüklendi ({date}). Yeni dosya bırakırsan yenisiyle değişir."
 }
