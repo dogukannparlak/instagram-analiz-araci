@@ -146,7 +146,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.06);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
     opacity: 0;
     transition: opacity 0.4s ease;
     pointer-events: none;
@@ -204,7 +204,7 @@
 }
 
 .hover-effects.ripple-effect:hover {
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    animation: ripple 0.6s ease-out;
 }
 
 @keyframes ripple {
@@ -230,7 +230,7 @@
 
 /* Pulsing effect */
 .hover-effects.pulse-effect:hover {
-    opacity: 0.9;
+    animation: pulse 1s infinite;
 }
 
 @keyframes pulse {
@@ -1233,7 +1233,7 @@ body[data-theme="light"] .tab-btn.active {
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.5);
     transform: scale(0);
-    display: none; /* tıklama dalgası kaldırıldı (abartılı efekt) */
+    animation: ripple-animation 0.6s ease-out;
     pointer-events: none;
 }
 
@@ -2499,6 +2499,19 @@ nav > div {
 .navbar-social a svg {
   width: 18px;
   height: 18px;
+}
+
+.navbar-social .language-switch {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mobile-menu-controls .mobile-language-switch {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 1rem;
 }
 
 /* ===== THEME TOGGLE BUTTON ===== */

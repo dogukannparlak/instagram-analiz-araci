@@ -1,3 +1,5 @@
+const { lang, t, formatNumber, formatCount, loadI18n, applyI18n } = instagramI18n;
+
 class InstagramAnalyzer {
     constructor() {
         this.followers = [];
@@ -20,15 +22,15 @@ class InstagramAnalyzer {
             stillFollowingAfterUnfollow: [],
         };
         this.connectionLabels = {
-            followers: 'Takipçiler',
-            following: 'Takip Edilenler',
-            blocked: 'Engellenenler',
-            close_friends: 'Yakın Arkadaşlar',
-            removed_suggestions: 'Kaldırılan Öneriler',
-            pending_requests: 'Bekleyen İstekler',
-            recent_requests: 'Yakın İstekler',
-            recently_unfollowed: 'Takibi Bıraktıkların',
-            hide_story: 'Hikayeyi Gizle',
+            followers: t('feature.followers'),
+            following: t('feature.following'),
+            blocked: t('feature.blocked'),
+            close_friends: t('feature.close_friends'),
+            removed_suggestions: t('feature.removed_suggestions'),
+            pending_requests: t('feature.pending_requests'),
+            recent_requests: t('connection.recent_requests'),
+            recently_unfollowed: t('connection.recently_unfollowed'),
+            hide_story: t('connection.hide_story'),
         };
         this.tabLists = {
             followers: 'followersList',
@@ -45,18 +47,18 @@ class InstagramAnalyzer {
             removed_suggestions: 'removedSuggestionsList',
         };
         this.featureLabels = {
-            followers: 'Takipçiler',
-            following: 'Takip Edilenler',
-            notFollowing: 'Geri Takip Etmeyenler',
-            mutual: 'Karşılıklı Takip',
-            blocked: 'Engellenenler',
-            close_friends: 'Yakın Arkadaşlar',
-            pending_requests: 'Bekleyen İstekler',
-            removed_suggestions: 'Kaldırılan Öneriler',
-            blockedInFollowers: 'Engellenen Takipçi',
-            blockedInFollowing: 'Engellenen Takip',
-            closeFriendsNotFollowing: 'Yakın Arkadaş (Geri Yok)',
-            stillFollowingAfterUnfollow: 'Bıraktığın Halde Takip',
+            followers: t('feature.followers'),
+            following: t('feature.following'),
+            notFollowing: t('feature.notFollowing'),
+            mutual: t('feature.mutual'),
+            blocked: t('feature.blocked'),
+            close_friends: t('feature.close_friends'),
+            pending_requests: t('feature.pending_requests'),
+            removed_suggestions: t('feature.removed_suggestions'),
+            blockedInFollowers: t('feature.blockedInFollowers'),
+            blockedInFollowing: t('feature.blockedInFollowing'),
+            closeFriendsNotFollowing: t('feature.closeFriendsNotFollowing'),
+            stillFollowingAfterUnfollow: t('feature.stillFollowingAfterUnfollow'),
         };
         this.hiddenFeatures = this.loadHiddenFeatures();
         this.statsPage = 0;
@@ -185,11 +187,11 @@ class InstagramAnalyzer {
 
         panel.innerHTML = `
             <div class="features-panel-header">
-                <h4>Gösterilecek Listeler</h4>
-                <p class="features-panel-note">Verisi olmayan listeler burada görünmez.</p>
+                <h4>${t('features.title')}</h4>
+                <p class="features-panel-note">${t('features.note')}</p>
             </div>
             <div class="features-panel-list">
-                ${items || '<p class="features-panel-empty">Gösterilecek liste bulunamadı.</p>'}
+                ${items || `<p class="features-panel-empty">${t('features.empty')}</p>`}
             </div>
         `;
 
@@ -320,7 +322,7 @@ class InstagramAnalyzer {
                     const dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = `carousel-dot${page === this.statsPage ? ' active' : ''}`;
-                    dot.setAttribute('aria-label', `İstatistik sayfası ${page + 1}`);
+                    dot.setAttribute('aria-label', t('stats.page', { page: formatNumber(page + 1) }));
                     dot.addEventListener('click', () => {
                         this.statsPage = page;
                         this.refreshStatsCarousel();
@@ -386,7 +388,7 @@ class InstagramAnalyzer {
                     const dot = document.createElement('button');
                     dot.type = 'button';
                     dot.className = `carousel-dot${index === activeIndex ? ' active' : ''}`;
-                    dot.setAttribute('aria-label', `${tab.textContent.trim()} sekmesi`);
+                    dot.setAttribute('aria-label', t('tabs.dot', { tab: tab.textContent.trim() }));
                     dot.addEventListener('click', () => {
                         this.switchTab(tab.dataset.tab);
                         this.refreshTabsCarousel();
@@ -1073,7 +1075,7 @@ class InstagramAnalyzer {
         }
 
         if (!this.isHtmlFile(file)) {
-            this.updateFileStatus(`${type}Status`, '❌ Lütfen HTML dosyası seçin', 'error');
+            this.updateFileStatus(`${type}Status`, t('upload.chooseHtml'), 'error');
             this.checkAnalyzeButton();
             return;
         }
@@ -1083,7 +1085,7 @@ class InstagramAnalyzer {
             const { usernames, connectionType } = this.parseHTMLContent(content, file.name);
 
             if (usernames.length === 0) {
-                this.updateFileStatus(`${type}Status`, '⚠️ Dosyada kullanıcı adı bulunamadı', 'error');
+                this.updateFileStatus(`${type}Status`, t('upload.noUsernames'), 'error');
             } else {
                 const resolvedType = connectionType === 'followers' || connectionType === 'following'
                     ? connectionType
@@ -1091,12 +1093,12 @@ class InstagramAnalyzer {
                 this.assignConnectionData(resolvedType, usernames);
                 this.updateFileStatus(
                     `${type}Status`,
-                    `✅ ${usernames.length} kullanıcı bulundu`,
+                    formatCount('upload.usersFound', usernames.length),
                     'success'
                 );
             }
         } catch (error) {
-            this.updateFileStatus(`${type}Status`, '❌ Dosya okuma hatası', 'error');
+            this.updateFileStatus(`${type}Status`, t('upload.readError'), 'error');
             console.error('File reading error:', error);
         }
 
@@ -1112,7 +1114,7 @@ class InstagramAnalyzer {
         const htmlFiles = files.filter((file) => this.isHtmlFile(file));
 
         if (htmlFiles.length === 0) {
-            this.updateFileStatus('folderStatus', '❌ HTML dosyası bulunamadı', 'error');
+            this.updateFileStatus('folderStatus', t('upload.noHtml'), 'error');
             this.checkAnalyzeButton();
             return;
         }
@@ -1144,15 +1146,15 @@ class InstagramAnalyzer {
         }
 
         if (processedCount === 0) {
-            this.updateFileStatus('folderStatus', '⚠️ Kullanılabilir veri bulunamadı', 'error');
+            this.updateFileStatus('folderStatus', t('upload.noData'), 'error');
         } else {
             const parts = Object.entries(summary).map(([type, count]) => {
                 const label = this.connectionLabels[type] || type;
-                return `${label}: ${count}`;
+                return `${label}: ${formatNumber(count)}`;
             });
             this.updateFileStatus(
                 'folderStatus',
-                `✅ ${processedCount} dosya yüklendi (${parts.join(', ')})`,
+                formatCount('upload.filesLoaded', processedCount, { summary: parts.join(', ') }),
                 'success'
             );
         }
@@ -1202,7 +1204,7 @@ class InstagramAnalyzer {
             
         } catch (error) {
             console.error('Analysis error:', error);
-            alert('Analiz sırasında bir hata oluştu. Lütfen tekrar deneyin.');
+            alert(t('analysis.error'));
         } finally {
             this.showLoading(false);
         }
@@ -1294,7 +1296,7 @@ class InstagramAnalyzer {
         const card = element?.closest('.stat-card');
 
         if (element) {
-            element.textContent = value;
+            element.textContent = formatNumber(value);
         }
 
         if (card) {
@@ -1331,36 +1333,32 @@ class InstagramAnalyzer {
     }
 
     displayResults() {
-        this.displayUserList('followersList', this.followers, 'Takipçileriniz', 'followers');
-        this.displayUserList('followingList', this.following, 'Takip ettikleriniz', 'following');
-        this.displayUserList('notFollowingList', this.notFollowingBack, 'Sizi takip etmeyenler', 'notFollowing');
-        this.displayUserList('mutualList', this.mutualFollowers, 'Karşılıklı takip', 'mutual');
-        this.displayUserList('blockedList', this.connections.blocked, 'Engellenen profiller', 'blocked');
-        this.displayUserList('closeFriendsList', this.connections.close_friends, 'Yakın arkadaşlar', 'close_friends');
-        this.displayUserList('pendingRequestsList', this.connections.pending_requests, 'Bekleyen istekler', 'pending_requests');
-        this.displayUserList('removedSuggestionsList', this.connections.removed_suggestions, 'Kaldırılan öneriler', 'removed_suggestions');
+        this.displayUserList('followersList', this.followers, 'followers');
+        this.displayUserList('followingList', this.following, 'following');
+        this.displayUserList('notFollowingList', this.notFollowingBack, 'notFollowing');
+        this.displayUserList('mutualList', this.mutualFollowers, 'mutual');
+        this.displayUserList('blockedList', this.connections.blocked, 'blocked');
+        this.displayUserList('closeFriendsList', this.connections.close_friends, 'close_friends');
+        this.displayUserList('pendingRequestsList', this.connections.pending_requests, 'pending_requests');
+        this.displayUserList('removedSuggestionsList', this.connections.removed_suggestions, 'removed_suggestions');
         this.displayUserList(
             'blockedInFollowersList',
             this.crossAnalysis.blockedInFollowers,
-            'Engellenen takipçiler',
             'blockedInFollowers'
         );
         this.displayUserList(
             'blockedInFollowingList',
             this.crossAnalysis.blockedInFollowing,
-            'Engellenen takip edilenler',
             'blockedInFollowing'
         );
         this.displayUserList(
             'closeFriendsNotFollowingList',
             this.crossAnalysis.closeFriendsNotFollowing,
-            'Yakın arkadaş - sizi takip etmeyenler',
             'closeFriendsNotFollowing'
         );
         this.displayUserList(
             'stillFollowingAfterUnfollowList',
             this.crossAnalysis.stillFollowingAfterUnfollow,
-            'Bıraktığın halde takip ettiklerin',
             'stillFollowingAfterUnfollow'
         );
 
@@ -1392,14 +1390,14 @@ class InstagramAnalyzer {
         this.updateDataAccuracyNotice(activeTab?.dataset.tab);
     }
 
-    displayUserList(containerId, users, emptyMessage, listType) {
+    displayUserList(containerId, users, listType) {
         const container = document.getElementById(containerId);
         
         if (users.length === 0) {
             container.innerHTML = `
                 <div class="empty-state">
                     <i class="fas fa-user-slash"></i>
-                    <p>${emptyMessage} listesi boş</p>
+                    <p>${t('results.emptyList', { list: t(`emptyList.${listType}`) })}</p>
                 </div>
             `;
             return;
@@ -1426,7 +1424,7 @@ class InstagramAnalyzer {
                     ${status.badge}
                 </div>
                 <a href="${instagramUrl}" target="_blank" class="user-link">
-                    <i class="fab fa-instagram"></i> Profil
+                    <i class="fab fa-instagram"></i> ${t('results.profile')}
                 </a>
             </div>
         `;
@@ -1438,30 +1436,30 @@ class InstagramAnalyzer {
         
         if (listType === 'mutual') {
             return {
-                badge: '<span class="status-badge status-mutual"><i class="fas fa-heart"></i> Karşılıklı Takip</span>'
+                badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>`
             };
         }
         
         if (listType === 'notFollowing') {
             if (isFollower) {
                 return {
-                    badge: '<span class="status-badge status-mutual"><i class="fas fa-heart"></i> Karşılıklı Takip</span>'
+                    badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>`
                 };
             }
 
             return {
-                badge: '<span class="status-badge status-not-following"><i class="fas fa-user-times"></i> Sizi Takip Etmiyor</span>'
+                badge: `<span class="status-badge status-not-following"><i class="fas fa-user-times"></i> ${t('results.notFollower')}</span>`
             };
         }
         
         if (listType === 'followers') {
             if (isFollowing) {
                 return {
-                    badge: '<span class="status-badge status-mutual"><i class="fas fa-heart"></i> Karşılıklı Takip</span>'
+                    badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>`
                 };
             } else {
                 return {
-                    badge: '<span class="status-badge status-not-follower"><i class="fas fa-user-plus"></i> Sen Takip Etmiyorsun</span>'
+                    badge: `<span class="status-badge status-not-follower"><i class="fas fa-user-plus"></i> ${t('results.notFollowing')}</span>`
                 };
             }
         }
@@ -1469,11 +1467,11 @@ class InstagramAnalyzer {
         if (listType === 'following') {
             if (isFollower) {
                 return {
-                    badge: '<span class="status-badge status-mutual"><i class="fas fa-heart"></i> Karşılıklı Takip</span>'
+                    badge: `<span class="status-badge status-mutual"><i class="fas fa-heart"></i> ${t('feature.mutual')}</span>`
                 };
             } else {
                 return {
-                    badge: '<span class="status-badge status-not-following"><i class="fas fa-user-times"></i> Sizi Takip Etmiyor</span>'
+                    badge: `<span class="status-badge status-not-following"><i class="fas fa-user-times"></i> ${t('results.notFollower')}</span>`
                 };
             }
         }
@@ -1523,7 +1521,7 @@ class InstagramAnalyzer {
         if (!activeList) return;
 
         const userItems = activeList.querySelectorAll('.user-item');
-        const searchLower = searchTerm.toLowerCase();
+        const searchLower = searchTerm.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en').replaceAll('\u0131', 'i');
 
         userItems.forEach(item => {
             const username = item.dataset.username;
@@ -1533,21 +1531,15 @@ class InstagramAnalyzer {
 
         // Show/hide empty state for search
         const visibleItems = activeList.querySelectorAll('.user-item[style="display: flex"], .user-item:not([style*="display: none"])');
-        const emptyState = activeList.querySelector('.empty-state');
+        const emptyState = activeList.querySelector('.empty-state:not(.search-empty)');
         
+        activeList.querySelector('.search-empty')?.remove();
         if (visibleItems.length === 0 && searchTerm && !emptyState) {
             const searchEmptyState = document.createElement('div');
             searchEmptyState.className = 'empty-state search-empty';
-            searchEmptyState.innerHTML = `
-                <i class="fas fa-search"></i>
-                <p>"${searchTerm}" için sonuç bulunamadı</p>
-            `;
+            searchEmptyState.innerHTML = '<i class="fas fa-search"></i><p></p>';
+            searchEmptyState.querySelector('p').textContent = t('search.empty', { query: searchTerm });
             activeList.appendChild(searchEmptyState);
-        } else if (visibleItems.length > 0) {
-            const searchEmpty = activeList.querySelector('.search-empty');
-            if (searchEmpty) {
-                searchEmpty.remove();
-            }
         }
     }
 
@@ -1641,12 +1633,23 @@ class InstagramAnalyzer {
 }
 
 // Initialize the application when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        await loadI18n();
+        applyI18n(document);
+    } catch (error) {
+        document.getElementById('i18nLoadError').hidden = false;
+        console.error('Could not load translations:', error);
+        return;
+    }
     window.instagramAnalyzer = new InstagramAnalyzer();
+    initializeShortcuts();
+    initializeTabRipples();
+    initializeWizard();
 });
 
 // Add some utility functions for better UX
-document.addEventListener('DOMContentLoaded', () => {
+function initializeShortcuts() {
     // Add smooth scrolling for all internal links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -1679,10 +1682,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
     });
-});
+}
 
 // Tab buttons ripple effect
-document.addEventListener('DOMContentLoaded', function() {
+function initializeTabRipples() {
     const tabButtons = document.querySelectorAll('.tab-btn');
     tabButtons.forEach(button => {
         button.addEventListener('click', function(e) {
@@ -1705,11 +1708,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 600);
         });
     });
-});
+}
 
 // Wizard carousel keyboard navigation and animation
-(function() {
-  document.addEventListener('DOMContentLoaded', function() {
+function initializeWizard() {
     const steps = document.querySelectorAll('.wizard-step');
     const leftBtn = document.querySelector('.wizard-arrow-left');
     const rightBtn = document.querySelector('.wizard-arrow-right');
@@ -1746,5 +1748,4 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
     showStep(current);
-  });
-})();
+}

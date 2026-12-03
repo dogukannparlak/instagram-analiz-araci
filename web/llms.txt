@@ -15,5 +15,11 @@ Yapan: Doğukan Parlak (https://dogukanparlak.com). Kaynak kod: https://github.c
 
 - Tüm işlem kullanıcının tarayıcısında yapılır; yüklenen dosyalar sunucuya gönderilmez. Instagram API'si ya da canlı profil taraması kullanılmaz.
 - Yalnızca kullanıcının kendi hesabının resmi dışa aktarımı analiz edilir; başka birinin hesabı analiz edilemez.
-- Sayfa JavaScript gerektirir. Arayüz Türkçedir.
+- Sayfa JavaScript gerektirir. Arayüz Türkçe ve İngilizce kullanılabilir.
 - Instagram ile bağlantılı ya da onun onayladığı bir araç değildir.
+
+## English — Instagram Follower Analysis Tool
+
+English page: https://instagramanaliz.dogukanparlak.com/en/
+
+Upload the followers and following HTML files from your Instagram export, or select the entire followers_and_following folder. Select Analyze to see accounts that don’t follow you back and mutual followers. Analysis runs locally in your browser and the files stay on your device. The tool is free and requires JavaScript.

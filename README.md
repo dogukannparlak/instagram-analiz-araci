@@ -195,6 +195,20 @@ python test.py
 
 VS Code kullanıyorsanız `.vscode/tasks.json` içindeki **Start Web Server** görevi aynı komutu çalıştırır.
 
+#### Türkçe ve İngilizce arayüz
+
+Varsayılan Türkçe sayfa `web/index.html` (`/`), İngilizce sayfa `web/en/index.html` (`/en/`) üzerinden sunulur. Dil düğmesi iki sayfa arasında geçiş yapar.
+
+- Arayüz ve SEO metinleri `web/i18n/tr.json` ve `web/i18n/en.json` sözlüklerinde aynı anahtarlarla tutulur. `web/js/i18n.js` belgenin diline göre ilgili sözlüğü yükler. Ortak footer dili `<html lang>` üzerinden okur.
+- Statik Türkçe metinleri güncellerken `web/index.html` içindeki ilgili metni de güncelleyin. Şablon veya sözlük düzenlemelerinden sonra İngilizce sayfayı repo kökünden yeniden üretin.
+
+  ```bash
+  python3 scripts/build_en.py
+  python3 scripts/build_en.py --check
+  ```
+
+- Üretici yalnızca Python standart kütüphanesini kullanır. `--check`, İngilizce sayfa eksik veya güncel değilse 1 ile çıkar. Yayında `web/` statik olarak sunulur.
+
 ### CLI komutları
 
 HTML dosyalarını proje kök dizinine koyduktan sonra:
